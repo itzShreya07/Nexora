@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual Env
+backend/venv/
+
+# Datasets
+backend/datasets/
+
+# Trained Models
+backend/app/ml/model_registry/*.joblib
+
+# CatBoost
+backend/catboost_info/
+
+# Mac
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
