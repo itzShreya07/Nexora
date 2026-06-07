@@ -4,17 +4,69 @@ from fastapi import FastAPI
 
 from app.core.database import Base, engine
 
-# Import models so SQLAlchemy registers them
+# Models
 from app.models.customer import Customer
 from app.models.account import Account
 from app.models.transaction import Transaction
 from app.models.merchant import Merchant
 from app.models.device import Device
 from app.models.risk_score import RiskScore
+from app.models.case import Case
 
-app = FastAPI(title="Nexora")
+# API Routes
+from app.api.fraud_routes import (
+    router as fraud_router,
+)
+
+from app.api.transaction_routes import (
+    router as transaction_router,
+)
+
+from app.api.case_routes import (
+    router as case_router,
+)
+
+from app.api.risk_score_routes import (
+    router as risk_score_router,
+)
+
+
+app = FastAPI(
+    title="Nexora Fraud Detection Platform",
+    version="1.0.0",
+)
 
 
 @app.on_event("startup")
 def startup():
+
+    # Create database tables
     Base.metadata.create_all(bind=engine)
+
+
+# Register Routes
+app.include_router(
+    fraud_router
+)
+
+app.include_router(
+    transaction_router
+)
+
+app.include_router(
+    case_router
+)
+
+app.include_router(
+    risk_score_router
+)
+
+
+@app.get("/")
+def root():
+
+    return {
+        "application": "Nexora",
+        "status": "running",
+        "version": "1.0.0",
+    }

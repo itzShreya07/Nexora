@@ -1,0 +1,162 @@
+# backend/app/api/transaction_routes.py
+
+import uuid
+
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+
+from app.models.transaction import Transaction
+from app.models.risk_score import RiskScore
+from app.models.case import Case
+
+from app.schemas.transaction_schema import (
+    TransactionCreate,
+)
+
+from app.rules.rule_engine import (
+    evaluate_transaction,
+)
+
+router = APIRouter(
+    prefix="/transactions",
+    tags=["Transactions"],
+)
+
+
+# ==========================================
+# CREATE TRANSACTION
+# ==========================================
+@router.post("/")
+def create_transaction(
+    payload: TransactionCreate,
+    db: Session = Depends(get_db),
+):
+
+    transaction = Transaction(
+        transaction_id=payload.transaction_id,
+        customer_id=payload.customer_id,
+        account_id=payload.account_id,
+        amount=payload.amount,
+        transaction_type=payload.transaction_type,
+        beneficiary_account=payload.beneficiary_account,
+        merchant_id=payload.merchant_id,
+        city=payload.city,
+        state=payload.state,
+        device_id=payload.device_id,
+        ip_address=payload.ip_address,
+        channel=payload.channel,
+        is_international=payload.is_international,
+    )
+
+    db.add(transaction)
+    db.commit()
+    db.refresh(transaction)
+
+    # Run Rule Engine
+    rule_result = evaluate_transaction(
+        db,
+        transaction,
+    )
+
+    # Save Risk Score
+    risk = RiskScore(
+        risk_score_id=str(uuid.uuid4()),
+        transaction_id=transaction.transaction_id,
+        rule_score=rule_result["risk_score"],
+        unified_risk_score=rule_result["risk_score"],
+        risk_level=rule_result["risk_level"],
+        is_flagged=rule_result["risk_level"]
+        in ["HIGH", "CRITICAL"],
+    )
+
+    db.add(risk)
+    db.commit()
+    db.refresh(risk)
+
+    # Auto Create Case
+    created_case = None
+
+    if rule_result["risk_level"] in [
+        "HIGH",
+        "CRITICAL",
+    ]:
+
+        created_case = Case(
+            case_id=str(uuid.uuid4()),
+            transaction_id=transaction.transaction_id,
+            risk_score_id=risk.risk_score_id,
+            priority=rule_result["risk_level"],
+            status="OPEN",
+        )
+
+        db.add(created_case)
+        db.commit()
+        db.refresh(created_case)
+
+    return {
+        "transaction_id": transaction.transaction_id,
+        "fraud_assessment": rule_result,
+        "case_created": created_case is not None,
+        "case_id": (
+            created_case.case_id
+            if created_case
+            else None
+        ),
+    }
+
+
+# ==========================================
+# GET ALL TRANSACTIONS
+# ==========================================
+@router.get("/")
+def get_transactions(
+    db: Session = Depends(get_db),
+):
+
+    transactions = db.query(Transaction).all()
+
+    return [
+        {
+            "transaction_id": t.transaction_id,
+            "customer_id": t.customer_id,
+            "account_id": t.account_id,
+            "amount": t.amount,
+            "transaction_type": t.transaction_type,
+            "status": t.status,
+        }
+        for t in transactions
+    ]
+
+
+# ==========================================
+# GET ONE TRANSACTION
+# ==========================================
+@router.get("/{transaction_id}")
+def get_transaction(
+    transaction_id: str,
+    db: Session = Depends(get_db),
+):
+
+    transaction = (
+        db.query(Transaction)
+        .filter(
+            Transaction.transaction_id == transaction_id
+        )
+        .first()
+    )
+
+    if not transaction:
+        return {
+            "message": "Transaction not found"
+        }
+
+    return {
+        "transaction_id": transaction.transaction_id,
+        "customer_id": transaction.customer_id,
+        "account_id": transaction.account_id,
+        "amount": transaction.amount,
+        "transaction_type": transaction.transaction_type,
+        "status": transaction.status,
+    }
