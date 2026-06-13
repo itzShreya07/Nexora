@@ -15,6 +15,8 @@ from app.models.risk_score import RiskScore
 from app.models.case import Case
 from app.models.investigation_log import InvestigationLog
 from app.models.alert import Alert
+from app.models.notification import Notification
+
 # API Routes
 from app.api.fraud_routes import (
     router as fraud_router,
@@ -39,6 +41,9 @@ from app.api.investigation_log_routes import (
 )
 from app.api.alert_routes import (
     router as alert_router,
+)
+from app.api.notification_routes import (
+    router as notification_router,
 )
 
 
@@ -79,6 +84,9 @@ app.include_router(
 )
 app.include_router(
     alert_router
+)
+app.include_router(
+    notification_router
 )
 
 
