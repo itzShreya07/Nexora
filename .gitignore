@@ -4,6 +4,7 @@ __pycache__/
 
 # Virtual Env
 backend/venv/
+backend/.env
 
 # Datasets
 backend/datasets/
@@ -20,3 +21,4 @@ backend/catboost_info/
 # IDE
 .vscode/
 .idea/
+requirements_local.txt
