@@ -4,6 +4,7 @@ from fastapi import FastAPI
 
 from app.core.database import Base, engine
 
+
 # Models
 from app.models.customer import Customer
 from app.models.account import Account
@@ -12,7 +13,8 @@ from app.models.merchant import Merchant
 from app.models.device import Device
 from app.models.risk_score import RiskScore
 from app.models.case import Case
-
+from app.models.investigation_log import InvestigationLog
+from app.models.alert import Alert
 # API Routes
 from app.api.fraud_routes import (
     router as fraud_router,
@@ -28,6 +30,15 @@ from app.api.case_routes import (
 
 from app.api.risk_score_routes import (
     router as risk_score_router,
+)
+from app.api.dashboard_routes import (
+    router as dashboard_router,
+)
+from app.api.investigation_log_routes import (
+    router as investigation_log_router,
+)
+from app.api.alert_routes import (
+    router as alert_router,
 )
 
 
@@ -59,6 +70,15 @@ app.include_router(
 
 app.include_router(
     risk_score_router
+)
+app.include_router(
+    dashboard_router
+)
+app.include_router(
+    investigation_log_router
+)
+app.include_router(
+    alert_router
 )
 
 

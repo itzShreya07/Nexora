@@ -10,6 +10,7 @@ from app.core.database import get_db
 from app.models.transaction import Transaction
 from app.models.risk_score import RiskScore
 from app.models.case import Case
+from app.models.alert import Alert
 
 from app.schemas.transaction_schema import (
     TransactionCreate,
@@ -94,6 +95,18 @@ def create_transaction(
         db.add(created_case)
         db.commit()
         db.refresh(created_case)
+
+        alert = Alert(
+        alert_id=str(uuid.uuid4()),
+        transaction_id=transaction.transaction_id,
+        risk_level=rule_result["risk_level"],
+        message=f"{rule_result['risk_level']} risk transaction detected",
+        status="OPEN",
+        )
+
+        db.add(alert)
+        db.commit()
+        
 
     return {
         "transaction_id": transaction.transaction_id,

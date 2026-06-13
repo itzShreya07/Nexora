@@ -15,3 +15,4 @@ class CaseUpdate(BaseModel):
 
     status: str
     assigned_to: str | None = None
+    comments: str | None = None

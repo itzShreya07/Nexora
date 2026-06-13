@@ -11,6 +11,12 @@ from app.schemas.case_schema import (
     CaseUpdate,
 )
 
+import uuid
+
+from app.models.investigation_log import (
+    InvestigationLog,
+)
+
 router = APIRouter(
     prefix="/cases",
     tags=["Cases"],
@@ -68,8 +74,54 @@ def update_case(
             detail="Case not found",
         )
 
+    # Enterprise workflow transitions
+    valid_transitions = {
+        "OPEN": [
+            "ASSIGNED",
+            "UNDER_REVIEW",
+        ],
+        "ASSIGNED": [
+            "UNDER_REVIEW",
+        ],
+        "UNDER_REVIEW": [
+            "ESCALATED",
+            "RESOLVED",
+            "FALSE_POSITIVE",
+        ],
+        "ESCALATED": [
+            "RESOLVED",
+        ],
+    }
+
+    current_status = case.status
+
+    if current_status in valid_transitions:
+
+        if payload.status not in valid_transitions[current_status]:
+
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    f"Invalid transition "
+                    f"from {current_status} "
+                    f"to {payload.status}"
+                ),
+            )
+
+    # Update case
     case.status = payload.status
     case.assigned_to = payload.assigned_to
+
+    # Auto-create investigation log
+    log = InvestigationLog(
+        log_id=str(uuid.uuid4()),
+        case_id=case.case_id,
+        investigator=payload.assigned_to or "SYSTEM",
+        action=payload.status,
+        notes=payload.comments or "Status updated",
+    )
+
+    db.add(log)
 
     db.commit()
     db.refresh(case)
