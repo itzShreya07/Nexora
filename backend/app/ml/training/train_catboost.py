@@ -118,22 +118,56 @@ def train_model():
         use_best_model=True,
     )
 
-    model_path = (
+    model_path_joblib = (
         MODEL_DIR /
-        "fraud_model_v1.joblib"
+        "fraud_model_v2.joblib"
+    )
+
+    model_path_cbm = (
+        MODEL_DIR /
+        "fraud_model_v2.cbm"
     )
 
     dump(
         model,
-        model_path,
+        model_path_joblib,
     )
+
+    model.save_model(
+        str(model_path_cbm)
+    )
+
+    # Write metadata.json
+    import json
+    metadata = {
+        "active_version": "v2",
+        "versions": {
+            "v1": {
+                "framework": "IEEE-CIS Legacy Model",
+                "threshold": 0.30
+            },
+            "v2": {
+                "framework": "CatBoostClassifier",
+                "threshold": 0.30,
+                "features": list(X_train.columns),
+                "metrics": {
+                    "iterations": 300,
+                    "learning_rate": 0.1,
+                    "depth": 6
+                }
+            }
+        }
+    }
+
+    with open(MODEL_DIR / "metadata.json", "w") as f:
+        json.dump(metadata, f, indent=4)
 
     print("\n=================================")
     print("MODEL TRAINING COMPLETE")
     print("=================================")
 
     print(
-        f"Model saved to: {model_path}"
+        f"Model saved to: {model_path_joblib} and {model_path_cbm}"
     )
 
     return model

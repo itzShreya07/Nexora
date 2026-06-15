@@ -16,7 +16,7 @@ from app.ml.training.preprocessing import (
 
 
 MODEL_PATH = Path(
-    "app/ml/model_registry/fraud_model_v1.joblib"
+    "app/ml/model_registry/fraud_model_v2.joblib"
 )
 
 

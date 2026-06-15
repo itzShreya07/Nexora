@@ -36,3 +36,11 @@ def load_ieee_dataset() -> pd.DataFrame:
     )
 
     return merged_df
+
+
+def load_nexora_dataset() -> pd.DataFrame:
+    """
+    Load the native Nexora fraud dataset.
+    """
+    path = Path("datasets/nexora_dataset.csv")
+    return pd.read_csv(path)

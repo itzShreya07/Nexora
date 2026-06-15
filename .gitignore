@@ -1,9 +1,17 @@
 # Python
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
 
-# Virtual Env
+# Virtual Environments
+venv/
+.venv/
 backend/venv/
+
+# Environment Variables
+.env
+.env.*
 backend/.env
 
 # Datasets
@@ -11,14 +19,24 @@ backend/datasets/
 
 # Trained Models
 backend/app/ml/model_registry/*.joblib
+backend/app/ml/model_registry/*.cbm
 
 # CatBoost
 backend/catboost_info/
 
-# Mac
+# Test / Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS
 .DS_Store
+Thumbs.db
 
 # IDE
 .vscode/
 .idea/
+
+# Local Requirements
 requirements_local.txt
+.md/ 

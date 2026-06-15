@@ -4,7 +4,7 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 
 from app.ml.training.dataset_loader import (
-    load_ieee_dataset,
+    load_nexora_dataset,
 )
 
 
@@ -13,14 +13,14 @@ def preprocess_data():
     # -----------------------------------
     # Load Dataset
     # -----------------------------------
-    df = load_ieee_dataset()
+    df = load_nexora_dataset()
 
     print("Original Shape:", df.shape)
 
     # -----------------------------------
     # Target
     # -----------------------------------
-    y = df["isFraud"]
+    y = df["is_fraud"]
 
     # -----------------------------------
     # Features
@@ -28,8 +28,8 @@ def preprocess_data():
     # -----------------------------------
     X = df.drop(
         columns=[
-            "isFraud",
-            "TransactionID",
+            "is_fraud",
+            "transaction_id",
         ]
     )
 
@@ -81,15 +81,14 @@ def preprocess_data():
     )
 
     # -----------------------------------
-    # Train/Test Split
+    # Train/Test Split (Time-based / Chronological)
     # -----------------------------------
-    X_train, X_test, y_train, y_test = train_test_split(
-        X,
-        y,
-        test_size=0.20,
-        random_state=42,
-        stratify=y,
-    )
+    # Chronological split to prevent temporal leakage
+    split_idx = int(len(X) * 0.8)
+    X_train = X.iloc[:split_idx].copy()
+    X_test = X.iloc[split_idx:].copy()
+    y_train = y.iloc[:split_idx].copy()
+    y_test = y.iloc[split_idx:].copy()
 
     return (
         X_train,

@@ -16,8 +16,13 @@ from app.schemas.transaction_schema import (
     TransactionCreate,
 )
 
-from app.rules.rule_engine import (
-    evaluate_transaction,
+from app.services.risk_service import risk_scoring_service
+from app.features.feature_pipeline import (
+    build_feature_vector,
+)
+
+from app.ml.explainability.shap_explainer import (
+    explain_features,
 )
 
 router = APIRouter(
@@ -55,20 +60,21 @@ def create_transaction(
     db.commit()
     db.refresh(transaction)
 
-    # Run Rule Engine
-    rule_result = evaluate_transaction(
+    # Run Hybrid Risk Scorer
+    hybrid_result = risk_scoring_service.calculate_hybrid_score(
         db,
         transaction,
     )
 
-    # Save Risk Score
+    # Save Risk Score (includes Rule Score, ML Score, and Unified Score)
     risk = RiskScore(
         risk_score_id=str(uuid.uuid4()),
         transaction_id=transaction.transaction_id,
-        rule_score=rule_result["risk_score"],
-        unified_risk_score=rule_result["risk_score"],
-        risk_level=rule_result["risk_level"],
-        is_flagged=rule_result["risk_level"]
+        rule_score=hybrid_result["rule_score"],
+        ml_score=hybrid_result["ml_score"],
+        unified_risk_score=hybrid_result["unified_risk_score"],
+        risk_level=hybrid_result["risk_level"],
+        is_flagged=hybrid_result["risk_level"]
         in ["HIGH", "CRITICAL"],
     )
 
@@ -76,10 +82,11 @@ def create_transaction(
     db.commit()
     db.refresh(risk)
 
-    # Auto Create Case
+    # Auto Create Case (driven by active hybrid risk scoring)
     created_case = None
+    hybrid_risk_level = hybrid_result["risk_level"]
 
-    if rule_result["risk_level"] in [
+    if hybrid_risk_level in [
         "HIGH",
         "CRITICAL",
     ]:
@@ -88,7 +95,7 @@ def create_transaction(
             case_id=str(uuid.uuid4()),
             transaction_id=transaction.transaction_id,
             risk_score_id=risk.risk_score_id,
-            priority=rule_result["risk_level"],
+            priority=hybrid_risk_level,
             status="OPEN",
         )
 
@@ -97,20 +104,19 @@ def create_transaction(
         db.refresh(created_case)
 
         alert = Alert(
-        alert_id=str(uuid.uuid4()),
-        transaction_id=transaction.transaction_id,
-        risk_level=rule_result["risk_level"],
-        message=f"{rule_result['risk_level']} risk transaction detected",
-        status="OPEN",
+            alert_id=str(uuid.uuid4()),
+            transaction_id=transaction.transaction_id,
+            risk_level=hybrid_risk_level,
+            message=f"{hybrid_risk_level} risk transaction detected (Hybrid-driven)",
+            status="OPEN",
         )
 
         db.add(alert)
         db.commit()
-        
 
     return {
         "transaction_id": transaction.transaction_id,
-        "fraud_assessment": rule_result,
+        "fraud_assessment": hybrid_result,
         "case_created": created_case is not None,
         "case_id": (
             created_case.case_id
@@ -172,4 +178,40 @@ def get_transaction(
         "amount": transaction.amount,
         "transaction_type": transaction.transaction_type,
         "status": transaction.status,
+    }
+
+@router.get(
+    "/{transaction_id}/explanation"
+)
+def get_transaction_explanation(
+    transaction_id: str,
+    db: Session = Depends(get_db),
+):
+
+    transaction = (
+        db.query(Transaction)
+        .filter(
+            Transaction.transaction_id
+            == transaction_id
+        )
+        .first()
+    )
+
+    if not transaction:
+        return {
+            "message": "Transaction not found"
+        }
+
+    features = build_feature_vector(
+        db,
+        transaction,
+    )
+
+    explanation = explain_features(
+        features
+    )
+
+    return {
+        "transaction_id": transaction_id,
+        **explanation,
     }

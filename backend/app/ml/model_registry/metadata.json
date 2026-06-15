@@ -1,0 +1,38 @@
+{
+    "active_version": "v2",
+    "versions": {
+        "v1": {
+            "framework": "IEEE-CIS Legacy Model",
+            "threshold": 0.3
+        },
+        "v2": {
+            "framework": "CatBoostClassifier",
+            "threshold": 0.3,
+            "features": [
+                "amount",
+                "hour_of_day",
+                "day_of_week",
+                "is_weekend",
+                "transaction_type",
+                "channel",
+                "is_international",
+                "transaction_count_5m",
+                "transaction_count_1h",
+                "transaction_count_24h",
+                "transaction_count_7d",
+                "avg_transaction_amount",
+                "max_transaction_amount",
+                "days_since_last_transaction",
+                "unique_merchants_last_30d",
+                "unique_cities_last_30d",
+                "device_switch_count",
+                "merchant_risk_score"
+            ],
+            "metrics": {
+                "iterations": 300,
+                "learning_rate": 0.1,
+                "depth": 6
+            }
+        }
+    }
+}
