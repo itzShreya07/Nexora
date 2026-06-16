@@ -5,25 +5,14 @@ import {
 } from "react-router-dom";
 
 import Dashboard from "../pages/Dashboard";
-import Transactions from "../pages/Transactions"; 
-import TransactionDetails
-from "../pages/TransactionDetails";
+import Transactions from "../pages/Transactions";
+import TransactionDetails from "../pages/TransactionDetails";
 
-function Placeholder({
-  title,
-}: {
-  title: string;
-}) {
-  return (
-    <h1
-      style={{
-        padding: "40px",
-      }}
-    >
-      {title}
-    </h1>
-  );
-}
+import Cases from "../pages/Cases";
+import CaseDetails from "../pages/CaseDetails";
+
+import Alerts from "../pages/Alerts";
+import AlertDetails from "../pages/AlertDetails";
 
 export default function AppRouter() {
   return (
@@ -40,30 +29,33 @@ export default function AppRouter() {
         />
 
         <Route
-        path="/transactions"
-        element={<Transactions />}
+          path="/transactions"
+          element={<Transactions />}
+        />
+
+        <Route
+          path="/transactions/:id"
+          element={<TransactionDetails />}
         />
 
         <Route
           path="/cases"
-          element={
-            <Placeholder
-              title="Cases"
-            />
-          }
+          element={<Cases />}
+        />
+
+        <Route
+          path="/cases/:id"
+          element={<CaseDetails />}
         />
 
         <Route
           path="/alerts"
-          element={
-            <Placeholder
-              title="Alerts"
-            />
-          }
+          element={<Alerts />}
         />
+
         <Route
-        path="/transactions/:id"
-        element={<TransactionDetails />}
+          path="/alerts/:id"
+          element={<AlertDetails />}
         />
       </Routes>
     </BrowserRouter>
