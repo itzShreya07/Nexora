@@ -137,11 +137,53 @@ export default function Cases() {
                     </td>
 
                     <td style={tdStyle}>
-                      {item.priority}
+                      <span
+                        style={{
+                          padding:
+                            "6px 12px",
+                          borderRadius:
+                            "999px",
+                          fontWeight:
+                            "600",
+                          color:
+                            "#FFFFFF",
+                          backgroundColor:
+                            item.priority ===
+                            "CRITICAL"
+                              ? "#DC2626"
+                              : item.priority ===
+                                "HIGH"
+                              ? "#EA580C"
+                              : item.priority ===
+                                "MEDIUM"
+                              ? "#CA8A04"
+                              : "#16A34A",
+                        }}
+                      >
+                        {item.priority}
+                      </span>
                     </td>
 
                     <td style={tdStyle}>
-                      {item.status}
+                      <span
+                        style={{
+                          padding:
+                            "6px 12px",
+                          borderRadius:
+                            "999px",
+                          fontWeight:
+                            "600",
+                          color:
+                            "#FFFFFF",
+                          backgroundColor:
+                            item.status ===
+                            "OPEN"
+                              ? "#2563EB"
+                              : "#6B7280",
+                        }}
+                      >
+                        {item.status}
+                      </span>
                     </td>
 
                     <td style={tdStyle}>

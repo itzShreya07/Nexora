@@ -185,10 +185,45 @@ export default function TransactionDetails() {
                 )}
               />
 
-              <DetailRow
-                label="Risk Level"
-                value={riskScore.risk_level}
-              />
+              <div
+                style={{
+                  padding: "16px 0",
+                  borderBottom:
+                    "1px solid #E5E7EB",
+                }}
+              >
+                <div
+                  style={{
+                    color: "#6B7280",
+                    fontSize: "14px",
+                    marginBottom: "6px",
+                  }}
+                >
+                  Risk Level
+                </div>
+
+                <span
+                  style={{
+                    padding: "6px 12px",
+                    borderRadius: "999px",
+                    fontWeight: "600",
+                    color: "#FFFFFF",
+                    backgroundColor:
+                      riskScore.risk_level ===
+                      "CRITICAL"
+                        ? "#DC2626"
+                        : riskScore.risk_level ===
+                          "HIGH"
+                        ? "#EA580C"
+                        : riskScore.risk_level ===
+                          "MEDIUM"
+                        ? "#CA8A04"
+                        : "#16A34A",
+                  }}
+                >
+                  {riskScore.risk_level}
+                </span>
+              </div>
 
               <DetailRow
                 label="Flagged"
