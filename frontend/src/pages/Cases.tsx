@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import Layout from "../components/Layout";
+import StatusBadge from "../components/StatusBadge";
 
 import { getCases } from "../api/caseApi";
 
@@ -131,59 +132,19 @@ export default function Cases() {
                     </td>
 
                     <td style={tdStyle}>
-                      {
-                        item.transaction_id
-                      }
+                      {item.transaction_id}
                     </td>
 
                     <td style={tdStyle}>
-                      <span
-                        style={{
-                          padding:
-                            "6px 12px",
-                          borderRadius:
-                            "999px",
-                          fontWeight:
-                            "600",
-                          color:
-                            "#FFFFFF",
-                          backgroundColor:
-                            item.priority ===
-                            "CRITICAL"
-                              ? "#DC2626"
-                              : item.priority ===
-                                "HIGH"
-                              ? "#EA580C"
-                              : item.priority ===
-                                "MEDIUM"
-                              ? "#CA8A04"
-                              : "#16A34A",
-                        }}
-                      >
-                        {item.priority}
-                      </span>
+                      <StatusBadge
+                        value={item.priority}
+                      />
                     </td>
 
                     <td style={tdStyle}>
-                      <span
-                        style={{
-                          padding:
-                            "6px 12px",
-                          borderRadius:
-                            "999px",
-                          fontWeight:
-                            "600",
-                          color:
-                            "#FFFFFF",
-                          backgroundColor:
-                            item.status ===
-                            "OPEN"
-                              ? "#2563EB"
-                              : "#6B7280",
-                        }}
-                      >
-                        {item.status}
-                      </span>
+                      <StatusBadge
+                        value={item.status}
+                      />
                     </td>
 
                     <td style={tdStyle}>

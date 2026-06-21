@@ -1,5 +1,8 @@
-import { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import type { ReactNode } from "react";
+import {
+  Link,
+  useLocation,
+} from "react-router-dom";
 
 interface LayoutProps {
   children: ReactNode;
@@ -18,6 +21,8 @@ const linkStyle = {
 export default function Layout({
   children,
 }: LayoutProps) {
+  const location = useLocation();
+
   return (
     <div
       style={{
@@ -64,30 +69,78 @@ export default function Layout({
         >
           <Link
             to="/dashboard"
-            style={linkStyle}
+            style={{
+              ...linkStyle,
+              background:
+                location.pathname === "/" ||
+                location.pathname.startsWith(
+                  "/dashboard"
+                )
+                  ? "#2563EB"
+                  : "transparent",
+            }}
           >
             Dashboard
           </Link>
 
           <Link
             to="/transactions"
-            style={linkStyle}
+            style={{
+              ...linkStyle,
+              background:
+                location.pathname.startsWith(
+                  "/transactions"
+                )
+                  ? "#2563EB"
+                  : "transparent",
+            }}
           >
             Transactions
           </Link>
 
           <Link
             to="/cases"
-            style={linkStyle}
+            style={{
+              ...linkStyle,
+              background:
+                location.pathname.startsWith(
+                  "/cases"
+                )
+                  ? "#2563EB"
+                  : "transparent",
+            }}
           >
             Cases
           </Link>
 
           <Link
             to="/alerts"
-            style={linkStyle}
+            style={{
+              ...linkStyle,
+              background:
+                location.pathname.startsWith(
+                  "/alerts"
+                )
+                  ? "#2563EB"
+                  : "transparent",
+            }}
           >
             Alerts
+          </Link>
+
+          <Link
+            to="/analytics"
+            style={{
+              ...linkStyle,
+              background:
+                location.pathname.startsWith(
+                  "/analytics"
+                )
+                  ? "#2563EB"
+                  : "transparent",
+            }}
+          >
+            Analytics
           </Link>
         </div>
       </aside>

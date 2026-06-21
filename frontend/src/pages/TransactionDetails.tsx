@@ -1,22 +1,34 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import {
+  useParams,
+  useNavigate,
+} from "react-router-dom";
 
 import Layout from "../components/Layout";
+import StatusBadge from "../components/StatusBadge";
+import ExplanationCard from "../components/ExplanationCard";
 
 import { getTransactionById } from "../api/transactionApi";
 import { getRiskScore } from "../api/riskScoreApi";
+import { getExplanation } from "../api/explanationApi";
 
 import type { Transaction } from "../types/transaction";
 import type { RiskScore } from "../types/riskScore";
+import type { Explanation } from "../types/explanation";
 
 export default function TransactionDetails() {
   const { id } = useParams();
+
+  const navigate = useNavigate();
 
   const [transaction, setTransaction] =
     useState<Transaction | null>(null);
 
   const [riskScore, setRiskScore] =
     useState<RiskScore | null>(null);
+
+  const [explanation, setExplanation] =
+    useState<Explanation | null>(null);
 
   const [loading, setLoading] =
     useState(true);
@@ -40,8 +52,20 @@ export default function TransactionDetails() {
             "number"
         ) {
           setRiskScore(riskData);
-        } else {
-          setRiskScore(null);
+        }
+
+        try {
+          const explanationData =
+            await getExplanation(id);
+
+          setExplanation(
+            explanationData
+          );
+        } catch (error) {
+          console.error(
+            "Explanation Error:",
+            error
+          );
         }
       } catch (error) {
         console.error(error);
@@ -56,12 +80,10 @@ export default function TransactionDetails() {
   if (loading) {
     return (
       <Layout>
-        <div
-          style={{
-            padding: "40px",
-          }}
-        >
-          <h2>Loading Transaction...</h2>
+        <div style={{ padding: "40px" }}>
+          <h2>
+            Loading Transaction...
+          </h2>
         </div>
       </Layout>
     );
@@ -70,12 +92,10 @@ export default function TransactionDetails() {
   if (!transaction) {
     return (
       <Layout>
-        <div
-          style={{
-            padding: "40px",
-          }}
-        >
-          <h2>Transaction Not Found</h2>
+        <div style={{ padding: "40px" }}>
+          <h2>
+            Transaction Not Found
+          </h2>
         </div>
       </Layout>
     );
@@ -88,6 +108,20 @@ export default function TransactionDetails() {
           padding: "40px",
         }}
       >
+        <button
+          onClick={() => navigate(-1)}
+          style={{
+            marginBottom: "20px",
+            padding: "8px 16px",
+            cursor: "pointer",
+            border: "none",
+            borderRadius: "8px",
+            background: "#E5E7EB",
+          }}
+        >
+          ← Back
+        </button>
+
         <h1
           style={{
             color: "#111827",
@@ -129,17 +163,23 @@ export default function TransactionDetails() {
 
           <DetailRow
             label="Transaction ID"
-            value={transaction.transaction_id}
+            value={
+              transaction.transaction_id
+            }
           />
 
           <DetailRow
             label="Customer ID"
-            value={transaction.customer_id}
+            value={
+              transaction.customer_id
+            }
           />
 
           <DetailRow
             label="Account ID"
-            value={transaction.account_id}
+            value={
+              transaction.account_id
+            }
           />
 
           <DetailRow
@@ -149,7 +189,9 @@ export default function TransactionDetails() {
 
           <DetailRow
             label="Transaction Type"
-            value={transaction.transaction_type}
+            value={
+              transaction.transaction_type
+            }
           />
 
           <DetailRow
@@ -163,6 +205,7 @@ export default function TransactionDetails() {
             background: "#FFFFFF",
             borderRadius: "16px",
             padding: "24px",
+            marginBottom: "24px",
             boxShadow:
               "0px 4px 12px rgba(0,0,0,0.08)",
           }}
@@ -202,27 +245,11 @@ export default function TransactionDetails() {
                   Risk Level
                 </div>
 
-                <span
-                  style={{
-                    padding: "6px 12px",
-                    borderRadius: "999px",
-                    fontWeight: "600",
-                    color: "#FFFFFF",
-                    backgroundColor:
-                      riskScore.risk_level ===
-                      "CRITICAL"
-                        ? "#DC2626"
-                        : riskScore.risk_level ===
-                          "HIGH"
-                        ? "#EA580C"
-                        : riskScore.risk_level ===
-                          "MEDIUM"
-                        ? "#CA8A04"
-                        : "#16A34A",
-                  }}
-                >
-                  {riskScore.risk_level}
-                </span>
+                <StatusBadge
+                  value={
+                    riskScore.risk_level
+                  }
+                />
               </div>
 
               <DetailRow
@@ -235,17 +262,22 @@ export default function TransactionDetails() {
               />
             </>
           ) : (
-            <p
-              style={{
-                color: "#6B7280",
-                margin: 0,
-              }}
-            >
-              No risk assessment found for
-              this transaction.
+            <p>
+              No risk assessment found.
             </p>
           )}
         </div>
+
+        {explanation &&
+          explanation.top_factors &&
+          explanation.top_factors.length >
+            0 && (
+            <ExplanationCard
+              factors={
+                explanation.top_factors
+              }
+            />
+          )}
       </div>
     </Layout>
   );

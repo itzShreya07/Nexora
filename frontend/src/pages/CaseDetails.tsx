@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import {
+  useParams,
+  Link,
+  useNavigate,
+} from "react-router-dom";
 
 import Layout from "../components/Layout";
+import StatusBadge from "../components/StatusBadge";
 
 import { getCaseById } from "../api/caseApi";
 
@@ -9,6 +14,8 @@ import type { Case } from "../types/case";
 
 export default function CaseDetails() {
   const { id } = useParams();
+
+  const navigate = useNavigate();
 
   const [caseData, setCaseData] =
     useState<Case | null>(null);
@@ -58,6 +65,20 @@ export default function CaseDetails() {
   return (
     <Layout>
       <div style={{ padding: "40px" }}>
+        <button
+          onClick={() => navigate(-1)}
+          style={{
+            marginBottom: "20px",
+            padding: "8px 16px",
+            cursor: "pointer",
+            border: "none",
+            borderRadius: "8px",
+            background: "#E5E7EB",
+          }}
+        >
+          ← Back
+        </button>
+
         <h1
           style={{
             color: "#111827",
@@ -83,20 +104,78 @@ export default function CaseDetails() {
             value={caseData.case_id}
           />
 
-          <DetailRow
-            label="Transaction ID"
-            value={caseData.transaction_id}
-          />
+          <div
+            style={{
+              padding: "16px 0",
+              borderBottom:
+                "1px solid #E5E7EB",
+            }}
+          >
+            <div
+              style={{
+                color: "#6B7280",
+                fontSize: "14px",
+                marginBottom: "6px",
+              }}
+            >
+              Transaction ID
+            </div>
 
-          <DetailRow
-            label="Priority"
-            value={caseData.priority}
-          />
+            <Link
+              to={`/transactions/${caseData.transaction_id}`}
+              style={{
+                color: "#2563EB",
+                fontWeight: "600",
+                textDecoration: "none",
+              }}
+            >
+              {caseData.transaction_id}
+            </Link>
+          </div>
 
-          <DetailRow
-            label="Status"
-            value={caseData.status}
-          />
+          <div
+            style={{
+              padding: "16px 0",
+              borderBottom:
+                "1px solid #E5E7EB",
+            }}
+          >
+            <div
+              style={{
+                color: "#6B7280",
+                fontSize: "14px",
+                marginBottom: "6px",
+              }}
+            >
+              Priority
+            </div>
+
+            <StatusBadge
+              value={caseData.priority}
+            />
+          </div>
+
+          <div
+            style={{
+              padding: "16px 0",
+              borderBottom:
+                "1px solid #E5E7EB",
+            }}
+          >
+            <div
+              style={{
+                color: "#6B7280",
+                fontSize: "14px",
+                marginBottom: "6px",
+              }}
+            >
+              Status
+            </div>
+
+            <StatusBadge
+              value={caseData.status}
+            />
+          </div>
 
           <DetailRow
             label="Assigned To"

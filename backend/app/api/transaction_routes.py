@@ -39,7 +39,6 @@ def create_transaction(
     payload: TransactionCreate,
     db: Session = Depends(get_db),
 ):
-
     transaction = Transaction(
         transaction_id=payload.transaction_id,
         customer_id=payload.customer_id,
@@ -60,13 +59,11 @@ def create_transaction(
     db.commit()
     db.refresh(transaction)
 
-    # Run Hybrid Risk Scorer
     hybrid_result = risk_scoring_service.calculate_hybrid_score(
         db,
         transaction,
     )
 
-    # Save Risk Score (includes Rule Score, ML Score, and Unified Score)
     risk = RiskScore(
         risk_score_id=str(uuid.uuid4()),
         transaction_id=transaction.transaction_id,
@@ -82,7 +79,6 @@ def create_transaction(
     db.commit()
     db.refresh(risk)
 
-    # Auto Create Case (driven by active hybrid risk scoring)
     created_case = None
     hybrid_risk_level = hybrid_result["risk_level"]
 
@@ -133,8 +129,36 @@ def create_transaction(
 def get_transactions(
     db: Session = Depends(get_db),
 ):
-
     transactions = db.query(Transaction).all()
+
+    return [
+        {
+            "transaction_id": t.transaction_id,
+            "customer_id": t.customer_id,
+            "account_id": t.account_id,
+            "amount": t.amount,
+            "transaction_type": t.transaction_type,
+            "status": t.status,
+        }
+        for t in transactions
+    ]
+
+
+# ==========================================
+# SEARCH TRANSACTIONS
+# ==========================================
+@router.get("/search")
+def search_transactions(
+    q: str,
+    db: Session = Depends(get_db),
+):
+    transactions = (
+        db.query(Transaction)
+        .filter(
+            Transaction.transaction_id.ilike(f"%{q}%")
+        )
+        .all()
+    )
 
     return [
         {
@@ -157,7 +181,6 @@ def get_transaction(
     transaction_id: str,
     db: Session = Depends(get_db),
 ):
-
     transaction = (
         db.query(Transaction)
         .filter(
@@ -180,14 +203,12 @@ def get_transaction(
         "status": transaction.status,
     }
 
-@router.get(
-    "/{transaction_id}/explanation"
-)
+
+@router.get("/{transaction_id}/explanation")
 def get_transaction_explanation(
     transaction_id: str,
     db: Session = Depends(get_db),
 ):
-
     transaction = (
         db.query(Transaction)
         .filter(

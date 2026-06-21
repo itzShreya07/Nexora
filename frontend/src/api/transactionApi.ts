@@ -9,11 +9,22 @@ export async function getTransactions(): Promise<Transaction[]> {
 
   return response.data;
 }
+
 export async function getTransactionById(
   transactionId: string
 ): Promise<Transaction> {
   const response = await api.get(
     `/transactions/${transactionId}`
+  );
+
+  return response.data;
+}
+
+export async function searchTransactions(
+  query: string
+): Promise<Transaction[]> {
+  const response = await api.get(
+    `/transactions/search?q=${query}`
   );
 
   return response.data;

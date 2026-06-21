@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import {
+  useParams,
+  Link,
+  useNavigate,
+} from "react-router-dom";
 
 import Layout from "../components/Layout";
+import StatusBadge from "../components/StatusBadge";
 
 import { getAlertById } from "../api/alertApi";
 
@@ -9,6 +14,8 @@ import type { Alert } from "../types/alert";
 
 export default function AlertDetails() {
   const { id } = useParams();
+
+  const navigate = useNavigate();
 
   const [alertData, setAlertData] =
     useState<Alert | null>(null);
@@ -58,6 +65,20 @@ export default function AlertDetails() {
   return (
     <Layout>
       <div style={{ padding: "40px" }}>
+        <button
+          onClick={() => navigate(-1)}
+          style={{
+            marginBottom: "20px",
+            padding: "8px 16px",
+            cursor: "pointer",
+            border: "none",
+            borderRadius: "8px",
+            background: "#E5E7EB",
+          }}
+        >
+          ← Back
+        </button>
+
         <h1
           style={{
             color: "#111827",
@@ -83,20 +104,78 @@ export default function AlertDetails() {
             value={alertData.alert_id}
           />
 
-          <DetailRow
-            label="Transaction ID"
-            value={alertData.transaction_id}
-          />
+          <div
+            style={{
+              padding: "16px 0",
+              borderBottom:
+                "1px solid #E5E7EB",
+            }}
+          >
+            <div
+              style={{
+                color: "#6B7280",
+                fontSize: "14px",
+                marginBottom: "6px",
+              }}
+            >
+              Transaction ID
+            </div>
 
-          <DetailRow
-            label="Risk Level"
-            value={alertData.risk_level}
-          />
+            <Link
+              to={`/transactions/${alertData.transaction_id}`}
+              style={{
+                color: "#2563EB",
+                fontWeight: "600",
+                textDecoration: "none",
+              }}
+            >
+              {alertData.transaction_id}
+            </Link>
+          </div>
 
-          <DetailRow
-            label="Status"
-            value={alertData.status}
-          />
+          <div
+            style={{
+              padding: "16px 0",
+              borderBottom:
+                "1px solid #E5E7EB",
+            }}
+          >
+            <div
+              style={{
+                color: "#6B7280",
+                fontSize: "14px",
+                marginBottom: "6px",
+              }}
+            >
+              Risk Level
+            </div>
+
+            <StatusBadge
+              value={alertData.risk_level}
+            />
+          </div>
+
+          <div
+            style={{
+              padding: "16px 0",
+              borderBottom:
+                "1px solid #E5E7EB",
+            }}
+          >
+            <div
+              style={{
+                color: "#6B7280",
+                fontSize: "14px",
+                marginBottom: "6px",
+              }}
+            >
+              Status
+            </div>
+
+            <StatusBadge
+              value={alertData.status}
+            />
+          </div>
 
           <DetailRow
             label="Message"
