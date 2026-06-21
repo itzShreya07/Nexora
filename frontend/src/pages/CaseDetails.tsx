@@ -7,10 +7,13 @@ import {
 
 import Layout from "../components/Layout";
 import StatusBadge from "../components/StatusBadge";
+import InvestigationLogCard from "../components/InvestigationLogCard";
 
 import { getCaseById } from "../api/caseApi";
+import { getInvestigationLogs } from "../api/investigationLogApi";
 
 import type { Case } from "../types/case";
+import type { InvestigationLog } from "../types/investigationLog";
 
 export default function CaseDetails() {
   const { id } = useParams();
@@ -20,18 +23,27 @@ export default function CaseDetails() {
   const [caseData, setCaseData] =
     useState<Case | null>(null);
 
+  const [logs, setLogs] = useState<
+    InvestigationLog[]
+  >([]);
+
   const [loading, setLoading] =
     useState(true);
 
   useEffect(() => {
-    async function fetchCase() {
+    async function fetchData() {
       if (!id) return;
 
       try {
-        const data =
+        const caseResult =
           await getCaseById(id);
 
-        setCaseData(data);
+        setCaseData(caseResult);
+
+        const logResult =
+          await getInvestigationLogs(id);
+
+        setLogs(logResult);
       } catch (error) {
         console.error(error);
       } finally {
@@ -39,7 +51,7 @@ export default function CaseDetails() {
       }
     }
 
-    fetchCase();
+    fetchData();
   }, [id]);
 
   if (loading) {
@@ -68,12 +80,20 @@ export default function CaseDetails() {
         <button
           onClick={() => navigate(-1)}
           style={{
-            marginBottom: "20px",
-            padding: "8px 16px",
-            cursor: "pointer",
-            border: "none",
-            borderRadius: "8px",
-            background: "#E5E7EB",
+            display: "flex",
+             alignItems: "center",
+             gap: "8px",
+             marginBottom: "24px",
+             padding: "12px 20px",
+             background: "#FFFFFF",
+             color: "#111827",
+             border: "1px solid #E5E7EB",
+             borderRadius: "12px",
+             cursor: "pointer",
+             fontWeight: "600",
+             fontSize: "15px",
+             boxShadow:
+                "0px 4px 12px rgba(0,0,0,0.08)",
           }}
         >
           ← Back
@@ -97,6 +117,7 @@ export default function CaseDetails() {
             padding: "24px",
             boxShadow:
               "0px 4px 12px rgba(0,0,0,0.08)",
+            marginBottom: "30px",
           }}
         >
           <DetailRow
@@ -190,6 +211,44 @@ export default function CaseDetails() {
               caseData.created_at
             ).toLocaleString()}
           />
+        </div>
+
+        <div
+          style={{
+            marginTop: "30px",
+          }}
+        >
+          <h2
+            style={{
+              color: "#111827",
+              fontSize: "28px",
+              fontWeight: "700",
+              marginBottom: "20px",
+            }}
+          >
+            Investigation Logs
+          </h2>
+
+          {logs.length === 0 ? (
+            <div
+              style={{
+                background: "#FFFFFF",
+                padding: "24px",
+                borderRadius: "16px",
+                boxShadow:
+                  "0px 4px 12px rgba(0,0,0,0.08)",
+              }}
+            >
+              No investigation logs found.
+            </div>
+          ) : (
+            logs.map((log) => (
+              <InvestigationLogCard
+                key={log.log_id}
+                log={log}
+              />
+            ))
+          )}
         </div>
       </div>
     </Layout>
