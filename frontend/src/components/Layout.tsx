@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
+import { useEffect, useState } from "react";
 import {
   Link,
   useLocation,
 } from "react-router-dom";
+
+import { getNotifications } from "../api/notificationApi";
 
 interface LayoutProps {
   children: ReactNode;
@@ -22,6 +25,31 @@ export default function Layout({
   children,
 }: LayoutProps) {
   const location = useLocation();
+
+  const [
+    notificationCount,
+    setNotificationCount,
+  ] = useState(0);
+
+  useEffect(() => {
+    async function loadNotifications() {
+      try {
+        const notifications =
+          await getNotifications();
+
+        setNotificationCount(
+          notifications.length
+        );
+      } catch (error) {
+        console.error(
+          "Notification Count Error:",
+          error
+        );
+      }
+    }
+
+    loadNotifications();
+  }, []);
 
   return (
     <div
@@ -141,6 +169,58 @@ export default function Layout({
             }}
           >
             Analytics
+          </Link>
+
+          <Link
+            to="/notifications"
+            style={{
+              ...linkStyle,
+              display: "flex",
+              justifyContent:
+                "space-between",
+              alignItems: "center",
+              background:
+                location.pathname.startsWith(
+                  "/notifications"
+                )
+                  ? "#2563EB"
+                  : "transparent",
+            }}
+          >
+            <span>Notifications</span>
+
+            <span
+              style={{
+                background: "#DC2626",
+                color: "#FFFFFF",
+                borderRadius: "999px",
+                minWidth: "24px",
+                height: "24px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent:
+                  "center",
+                fontSize: "12px",
+                fontWeight: "700",
+              }}
+            >
+              {notificationCount}
+            </span>
+          </Link>
+
+          <Link
+            to="/reports"
+            style={{
+              ...linkStyle,
+              background:
+                location.pathname.startsWith(
+                  "/reports"
+                )
+                  ? "#2563EB"
+                  : "transparent",
+            }}
+          >
+            Reports
           </Link>
         </div>
       </aside>

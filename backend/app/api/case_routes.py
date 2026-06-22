@@ -12,6 +12,7 @@ from app.schemas.case_schema import (
 )
 
 import uuid
+from app.models.notification import Notification
 
 from app.models.investigation_log import (
     InvestigationLog,
@@ -122,6 +123,19 @@ def update_case(
     )
 
     db.add(log)
+    notification = None
+
+    if payload.status == "RESOLVED":
+        notification = Notification(
+            notification_id=str(uuid.uuid4()),
+            notification_type="CASE",
+            recipient="fraud-team@nexora.com",
+            message=f"Case {case.case_id} resolved.",
+            status="PENDING",
+        )
+
+    if notification is not None:
+        db.add(notification)
 
     db.commit()
     db.refresh(case)

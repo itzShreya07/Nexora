@@ -16,30 +16,37 @@ export default function StatusBadge({
       ? "#16A34A"
       : value === "OPEN"
       ? "#2563EB"
-      : value === "CLOSED"
+      : value === "ASSIGNED"
+      ? "#7C3AED"
+      : value === "UNDER_REVIEW"
+      ? "#0891B2"
+      : value === "ESCALATED"
+      ? "#B91C1C"
+      : value === "FALSE_POSITIVE"
       ? "#6B7280"
       : value === "RESOLVED"
       ? "#16A34A"
+      : value === "CLOSED"
+      ? "#6B7280"
       : "#6B7280";
 
   return (
     <span
       style={{
         display: "inline-block",
-        minWidth: "90px",
+        minWidth: "110px",
         textAlign: "center",
-        padding: "6px 12px",
+        padding: "8px 14px",
         borderRadius: "999px",
-        fontWeight: "600",
+        fontWeight: "700",
         fontSize: "13px",
         textTransform: "uppercase",
         letterSpacing: "0.5px",
         color: "#FFFFFF",
         backgroundColor: color,
-        transition: "0.2s ease",
       }}
     >
-      {value}
+      {value.replace("_", " ")}
     </span>
   );
 }

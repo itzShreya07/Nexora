@@ -1,6 +1,56 @@
+import { useEffect, useState } from "react";
+
 import Layout from "../components/Layout";
 
+import {
+  getSlaMetrics,
+  getInvestigatorPerformance,
+  getInvestigatorSummary,
+} from "../api/dashboardApi";
+
+import type { SlaMetrics } from "../types/slaMetrics";
+
 export default function Analytics() {
+  const [slaMetrics, setSlaMetrics] =
+    useState<SlaMetrics | null>(null);
+
+  const [performance, setPerformance] =
+    useState<any>({});
+
+  const [summary, setSummary] =
+    useState<any>(null);
+
+  const [loading, setLoading] =
+    useState(true);
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const slaData =
+          await getSlaMetrics();
+
+        const performanceData =
+          await getInvestigatorPerformance();
+
+        const summaryData =
+          await getInvestigatorSummary();
+
+        setSlaMetrics(slaData);
+        setPerformance(performanceData);
+        setSummary(summaryData);
+      } catch (error) {
+        console.error(
+          "Analytics Error:",
+          error
+        );
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchData();
+  }, []);
+
   return (
     <Layout>
       <div
@@ -25,125 +75,248 @@ export default function Analytics() {
             marginBottom: "30px",
           }}
         >
-          Fraud monitoring and analytics dashboard.
+          Fraud monitoring and analytics
+          dashboard.
         </p>
 
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns:
-              "repeat(auto-fit, minmax(250px, 1fr))",
-            gap: "24px",
-            marginBottom: "30px",
-          }}
-        >
-          <AnalyticsCard
-            title="High Risk Transactions"
-            value="142"
-            color="#DC2626"
-          />
+        {loading ? (
+          <h2>Loading Analytics...</h2>
+        ) : (
+          <>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns:
+                  "repeat(auto-fit, minmax(250px, 1fr))",
+                gap: "24px",
+                marginBottom: "30px",
+              }}
+            >
+              <AnalyticsCard
+                title="Within SLA"
+                value={String(
+                  slaMetrics?.within_sla ?? 0
+                )}
+                color="#16A34A"
+              />
 
-          <AnalyticsCard
-            title="Critical Alerts"
-            value="27"
-            color="#EA580C"
-          />
+              <AnalyticsCard
+                title="Breached SLA"
+                value={String(
+                  slaMetrics?.breached_sla ?? 0
+                )}
+                color="#DC2626"
+              />
 
-          <AnalyticsCard
-            title="Open Cases"
-            value="58"
-            color="#2563EB"
-          />
+              <AnalyticsCard
+                title="Open Cases"
+                value={String(
+                  slaMetrics?.total_open_cases ?? 0
+                )}
+                color="#2563EB"
+              />
 
-          <AnalyticsCard
-            title="Resolved Cases"
-            value="311"
-            color="#16A34A"
-          />
-        </div>
+              <AnalyticsCard
+                title="SLA Hours"
+                value={String(
+                  slaMetrics?.sla_hours ?? 0
+                )}
+                color="#EA580C"
+              />
+            </div>
 
-        <div
-          style={{
-            background: "#FFFFFF",
-            borderRadius: "16px",
-            padding: "24px",
-            marginBottom: "24px",
-            boxShadow:
-              "0px 4px 12px rgba(0,0,0,0.08)",
-          }}
-        >
-          <h2
-            style={{
-              marginTop: 0,
-              color: "#111827",
-              fontSize: "28px",
-              fontWeight: "700",
-              marginBottom: "20px",
-            }}
-          >
-            Risk Distribution
-          </h2>
+            <div
+              style={{
+                background: "#FFFFFF",
+                borderRadius: "16px",
+                padding: "24px",
+                marginBottom: "24px",
+                boxShadow:
+                  "0px 4px 12px rgba(0,0,0,0.08)",
+              }}
+            >
+              <h2
+                style={{
+                  marginTop: 0,
+                  color: "#111827",
+                  fontSize: "28px",
+                  fontWeight: "700",
+                  marginBottom: "20px",
+                }}
+              >
+                SLA Overview
+              </h2>
 
-          <p style={{ color: "#6B7280" }}>
-            Low Risk: 62%
-          </p>
+              <p style={{ color: "#16A34A" }}>
+                Cases Within SLA:{" "}
+                {slaMetrics?.within_sla}
+              </p>
 
-          <p style={{ color: "#CA8A04" }}>
-            Medium Risk: 23%
-          </p>
+              <p style={{ color: "#DC2626" }}>
+                Cases Breaching SLA:{" "}
+                {slaMetrics?.breached_sla}
+              </p>
 
-          <p style={{ color: "#EA580C" }}>
-            High Risk: 10%
-          </p>
+              <p style={{ color: "#2563EB" }}>
+                Total Open Cases:{" "}
+                {slaMetrics?.total_open_cases}
+              </p>
 
-          <p style={{ color: "#DC2626" }}>
-            Critical Risk: 5%
-          </p>
-        </div>
+              <p style={{ color: "#6B7280" }}>
+                SLA Threshold:{" "}
+                {slaMetrics?.sla_hours} Hours
+              </p>
+            </div>
 
-        <div
-          style={{
-            background: "#FFFFFF",
-            borderRadius: "16px",
-            padding: "24px",
-            boxShadow:
-              "0px 4px 12px rgba(0,0,0,0.08)",
-          }}
-        >
-          <h2
-            style={{
-              marginTop: 0,
-              color: "#111827",
-              fontSize: "28px",
-              fontWeight: "700",
-              marginBottom: "20px",
-            }}
-          >
-            Fraud Insights
-          </h2>
+            <div
+              style={{
+                background: "#FFFFFF",
+                borderRadius: "16px",
+                padding: "24px",
+                marginBottom: "24px",
+                boxShadow:
+                  "0px 4px 12px rgba(0,0,0,0.08)",
+              }}
+            >
+              <h2
+                style={{
+                  marginTop: 0,
+                  color: "#111827",
+                  fontSize: "28px",
+                  fontWeight: "700",
+                  marginBottom: "20px",
+                }}
+              >
+                Investigator Performance
+              </h2>
 
-          <ul>
-            <li>
-              Transaction spikes are the
-              strongest fraud indicator.
-            </li>
+              {summary && (
+                <>
+                  <p>
+                    <strong>
+                      Total Investigators:
+                    </strong>{" "}
+                    {
+                      summary.total_investigators
+                    }
+                  </p>
 
-            <li>
-              High-value transfers show
-              elevated risk.
-            </li>
+                  <p>
+                    <strong>
+                      Top Investigator:
+                    </strong>{" "}
+                    {
+                      summary.top_investigator
+                    }
+                  </p>
 
-            <li>
-              Merchant anomalies are
-              increasing this week.
-            </li>
+                  <p>
+                    <strong>
+                      Resolved Cases:
+                    </strong>{" "}
+                    {summary.resolved_cases}
+                  </p>
+                </>
+              )}
 
-            <li>
-              Critical alerts require
-              immediate investigation.
-            </li>
-          </ul>
-        </div>
+              <div
+                style={{
+                  marginTop: "20px",
+                }}
+              >
+                {Object.entries(
+                  performance
+                ).map(
+                  ([name, stats]: any) => (
+                    <div
+                      key={name}
+                      style={{
+                        padding: "16px",
+                        border:
+                          "1px solid #E5E7EB",
+                        borderRadius: "12px",
+                        marginBottom: "12px",
+                      }}
+                    >
+                      <h3
+                        style={{
+                          margin: 0,
+                          marginBottom: "10px",
+                          color: "#111827",
+                        }}
+                      >
+                        {name}
+                      </h3>
+
+                      <p>
+                        Assigned Cases:{" "}
+                        {
+                          stats.assigned_cases
+                        }
+                      </p>
+
+                      <p>
+                        Resolved Cases:{" "}
+                        {
+                          stats.resolved_cases
+                        }
+                      </p>
+
+                      <p>
+                        Open Cases:{" "}
+                        {stats.open_cases}
+                      </p>
+                    </div>
+                  )
+                )}
+              </div>
+            </div>
+
+            <div
+              style={{
+                background: "#FFFFFF",
+                borderRadius: "16px",
+                padding: "24px",
+                boxShadow:
+                  "0px 4px 12px rgba(0,0,0,0.08)",
+              }}
+            >
+              <h2
+                style={{
+                  marginTop: 0,
+                  color: "#111827",
+                  fontSize: "28px",
+                  fontWeight: "700",
+                  marginBottom: "20px",
+                }}
+              >
+                Fraud Insights
+              </h2>
+
+              <ul>
+                <li>
+                  Monitor cases that are
+                  approaching SLA breach.
+                </li>
+
+                <li>
+                  Escalate overdue cases
+                  proactively.
+                </li>
+
+                <li>
+                  Review investigator
+                  workload regularly.
+                </li>
+
+                <li>
+                  Prioritize critical-risk
+                  investigations.
+                </li>
+              </ul>
+            </div>
+          </>
+        )}
       </div>
     </Layout>
   );
@@ -170,9 +343,10 @@ function AnalyticsCard({
     >
       <div
         style={{
-          color: "#6B7280",
-          fontSize: "14px",
-          marginBottom: "10px",
+          color: "#374151",
+          fontSize: "18px",
+          fontWeight: "600",
+          marginBottom: "12px",
         }}
       >
         {title}

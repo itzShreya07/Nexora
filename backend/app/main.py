@@ -46,7 +46,9 @@ from app.api.alert_routes import (
 from app.api.notification_routes import (
     router as notification_router,
 )
-
+from app.api.reports_routes import (
+    router as reports_router,
+)
 
 app = FastAPI(
     title="Nexora Fraud Detection Platform",
@@ -97,6 +99,9 @@ app.include_router(
 )
 app.include_router(
     notification_router
+)
+app.include_router(
+    reports_router
 )
 
 

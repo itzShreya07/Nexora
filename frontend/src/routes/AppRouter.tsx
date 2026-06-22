@@ -15,6 +15,9 @@ import Alerts from "../pages/Alerts";
 import AlertDetails from "../pages/AlertDetails";
 
 import Analytics from "../pages/Analytics";
+import Notifications from "../pages/Notifications";
+
+import Reports from "../pages/Reports";
 
 export default function AppRouter() {
   return (
@@ -63,6 +66,15 @@ export default function AppRouter() {
         <Route
           path="/analytics"
           element={<Analytics />}
+        />
+
+        <Route
+          path="/notifications"
+          element={<Notifications />}
+        />
+        <Route
+          path="/reports"
+          element={<Reports />}
         />
       </Routes>
     </BrowserRouter>

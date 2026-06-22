@@ -5,7 +5,11 @@ import StatCard from "../components/StatCard";
 import SearchBar from "../components/SearchBar";
 import Layout from "../components/Layout";
 
-import { getDashboardSummary } from "../api/dashboardApi";
+import {
+  getDashboardSummary,
+  autoEscalateCases,
+} from "../api/dashboardApi";
+
 import { searchTransactions } from "../api/transactionApi";
 
 import type { DashboardSummary } from "../types/dashboard";
@@ -22,26 +26,29 @@ export default function Dashboard() {
   const [searchResults, setSearchResults] =
     useState<any[]>([]);
 
+  const [message, setMessage] =
+    useState("");
+
   const navigate = useNavigate();
 
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const result =
-          await getDashboardSummary();
+  async function loadDashboard() {
+    try {
+      const result =
+        await getDashboardSummary();
 
-        setData(result);
-      } catch (error) {
-        console.error(
-          "Dashboard Load Error:",
-          error
-        );
-      } finally {
-        setLoading(false);
-      }
+      setData(result);
+    } catch (error) {
+      console.error(
+        "Dashboard Load Error:",
+        error
+      );
+    } finally {
+      setLoading(false);
     }
+  }
 
-    fetchData();
+  useEffect(() => {
+    loadDashboard();
   }, []);
 
   async function handleSearch(
@@ -49,15 +56,32 @@ export default function Dashboard() {
   ) {
     try {
       const results =
-        await searchTransactions(
-          query
-        );
+        await searchTransactions(query);
 
       setSearchResults(results);
     } catch (error) {
       console.error(
         "Search Error:",
         error
+      );
+    }
+  }
+
+  async function handleAutoEscalate() {
+    try {
+      const result =
+        await autoEscalateCases();
+
+      setMessage(
+        `Successfully escalated ${result.count} case(s).`
+      );
+
+      await loadDashboard();
+    } catch (error) {
+      console.error(error);
+
+      setMessage(
+        "Failed to auto escalate cases."
       );
     }
   }
@@ -136,6 +160,21 @@ export default function Dashboard() {
         <SearchBar
           onSearch={handleSearch}
         />
+
+        {message && (
+          <div
+            style={{
+              background: "#DCFCE7",
+              color: "#166534",
+              padding: "14px",
+              borderRadius: "12px",
+              marginBottom: "24px",
+              fontWeight: "600",
+            }}
+          >
+            {message}
+          </div>
+        )}
 
         {searchResults.length > 0 && (
           <div
@@ -286,9 +325,7 @@ export default function Dashboard() {
         >
           <button
             onClick={() =>
-              navigate(
-                "/transactions"
-              )
+              navigate("/transactions")
             }
             style={buttonStyle}
           >
@@ -315,13 +352,24 @@ export default function Dashboard() {
 
           <button
             onClick={() =>
-              navigate(
-                "/analytics"
-              )
+              navigate("/analytics")
             }
             style={buttonStyle}
           >
             View Analytics
+          </button>
+
+          <button
+            onClick={
+              handleAutoEscalate
+            }
+            style={{
+              ...buttonStyle,
+              background:
+                "#DC2626",
+            }}
+          >
+            Auto Escalate Cases
           </button>
         </div>
       </div>

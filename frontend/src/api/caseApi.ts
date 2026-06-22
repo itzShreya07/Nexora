@@ -17,3 +17,19 @@ export async function getCaseById(
 
   return response.data;
 }
+
+export async function updateCase(
+  caseId: string,
+  payload: {
+    status: string;
+    assigned_to?: string;
+    comments?: string;
+  }
+): Promise<Case> {
+  const response = await api.patch(
+    `/cases/${caseId}`,
+    payload
+  );
+
+  return response.data;
+}

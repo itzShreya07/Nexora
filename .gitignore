@@ -40,3 +40,5 @@ Thumbs.db
 # Local Requirements
 requirements_local.txt
 .md/ 
+
+node_modules/

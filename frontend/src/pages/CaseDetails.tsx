@@ -8,12 +8,15 @@ import {
 import Layout from "../components/Layout";
 import StatusBadge from "../components/StatusBadge";
 import InvestigationLogCard from "../components/InvestigationLogCard";
-
-import { getCaseById } from "../api/caseApi";
+import {
+  getCaseById,
+  updateCase,
+} from "../api/caseApi";
 import { getInvestigationLogs } from "../api/investigationLogApi";
 
 import type { Case } from "../types/case";
 import type { InvestigationLog } from "../types/investigationLog";
+
 
 export default function CaseDetails() {
   const { id } = useParams();
@@ -29,6 +32,48 @@ export default function CaseDetails() {
 
   const [loading, setLoading] =
     useState(true);
+    async function handleCaseAction(
+    status: string
+  ) {
+    if (!caseData) return;
+
+    try {
+      await updateCase(
+        caseData.case_id,
+        {
+          status,
+          assigned_to:
+            caseData.assigned_to ??
+            "INVESTIGATOR_1",
+          comments: `Case moved to ${status}`,
+        }
+      );
+
+      const updatedCase =
+        await getCaseById(
+          caseData.case_id
+        );
+
+      const updatedLogs =
+        await getInvestigationLogs(
+          caseData.case_id
+        );
+
+      setCaseData(updatedCase);
+      setLogs(updatedLogs);
+
+      alert(
+        `Case updated to ${status}`
+      );
+    }catch (error: any) {
+    console.error(error);
+
+    alert(
+      error?.response?.data?.detail ||
+      "Failed to update case"
+    );
+  }
+  }
 
   useEffect(() => {
     async function fetchData() {
@@ -73,6 +118,43 @@ export default function CaseDetails() {
       </Layout>
     );
   }
+const allowedActions: Record<
+  string,
+  string[]
+> = {
+  OPEN: [
+    "ASSIGNED",
+    "UNDER_REVIEW",
+  ],
+
+  ASSIGNED: [
+    "UNDER_REVIEW",
+  ],
+
+  UNDER_REVIEW: [
+    "ESCALATED",
+    "RESOLVED",
+    "FALSE_POSITIVE",
+  ],
+
+  ESCALATED: [
+    "ASSIGNED",
+    "RESOLVED",
+  ],
+
+  RESOLVED: [
+    "ASSIGNED",
+  ],
+
+  FALSE_POSITIVE: [
+    "ASSIGNED",
+  ],
+};
+console.log(
+  "STATUS =",
+  caseData.status
+);
+  
 
   return (
     <Layout>
@@ -211,6 +293,39 @@ export default function CaseDetails() {
               caseData.created_at
             ).toLocaleString()}
           />
+          <div
+          style={{
+            marginTop: "24px",
+            display: "flex",
+            gap: "12px",
+            flexWrap: "wrap",
+          }}
+        >
+          {allowedActions[
+            caseData.status
+          ]?.map((action) => (
+            <button
+              key={action}
+              style={{
+                ...actionButton,
+                background:
+                  action === "ESCALATED"
+                    ? "#DC2626"
+                    : action === "RESOLVED"
+                    ? "#16A34A"
+                    : action ===
+                      "FALSE_POSITIVE"
+                    ? "#6B7280"
+                    : "#2563EB",
+              }}
+              onClick={() =>
+                handleCaseAction(action)
+              }
+            >
+              {action.replaceAll("_", " ")}
+            </button>
+          ))}
+        </div>
         </div>
 
         <div
@@ -292,3 +407,14 @@ function DetailRow({
     </div>
   );
 }
+const actionButton = {
+  background: "#2563EB",
+  color: "#FFFFFF",
+  border: "none",
+  padding: "12px 18px",
+  borderRadius: "10px",
+  cursor: "pointer",
+  fontWeight: "600",
+  boxShadow:
+    "0px 4px 10px rgba(0,0,0,0.08)",
+};
