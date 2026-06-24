@@ -5,4 +5,10 @@ export interface Notification {
   message: string;
   status: string;
   created_at: string;
+
+  // optional future-safe fields
+  case_id?: string;
+  case_status?: string;
+  priority?: string;
+  read_at?: string | null;
 }
