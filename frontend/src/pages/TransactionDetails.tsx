@@ -267,17 +267,129 @@ export default function TransactionDetails() {
             </p>
           )}
         </div>
+        {/* Related Case */}
+        <div
+        style={{
+          background: "#FFFFFF",
+          borderRadius: "16px",
+          padding: "24px",
+          marginBottom: "24px",
+          boxShadow:
+            "0px 4px 12px rgba(0,0,0,0.08)",
+        }}
+        >
+        <h2
+          style={{
+            marginTop: 0,
+            marginBottom: "20px",
+          }}
+        >
+          Related Case
+        </h2>
 
-        {explanation &&
-          explanation.top_factors &&
-          explanation.top_factors.length >
-            0 && (
-            <ExplanationCard
-              factors={
-                explanation.top_factors
-              }
+        {transaction.related_case ? (
+          <>
+            <DetailRow
+              label="Case ID"
+              value={transaction.related_case.case_id}
             />
-          )}
+
+            <DetailRow
+              label="Priority"
+              value={transaction.related_case.priority}
+            />
+
+            <div
+              style={{
+                padding: "16px 0",
+                borderBottom: "1px solid #E5E7EB",
+              }}
+            >
+              <div
+                style={{
+                  color: "#6B7280",
+                  fontSize: "14px",
+                  marginBottom: "6px",
+                }}
+              >
+                Status
+              </div>
+
+              <StatusBadge
+                value={transaction.related_case.status}
+              />
+            </div>
+          </>
+        ) : (
+          <p>No related case found.</p>
+        )}
+      </div>
+
+      {/* Related Alert */}
+      <div
+        style={{
+          background: "#FFFFFF",
+          borderRadius: "16px",
+          padding: "24px",
+          marginBottom: "24px",
+          boxShadow:
+            "0px 4px 12px rgba(0,0,0,0.08)",
+        }}
+      >
+        <h2
+          style={{
+            marginTop: 0,
+            marginBottom: "20px",
+          }}
+        >
+          Related Alert
+        </h2>
+
+        {transaction.related_alert ? (
+          <>
+            <DetailRow
+              label="Alert ID"
+              value={transaction.related_alert.alert_id}
+            />
+
+            <DetailRow
+              label="Risk Level"
+              value={transaction.related_alert.risk_level}
+            />
+
+            <div
+              style={{
+                padding: "16px 0",
+                borderBottom: "1px solid #E5E7EB",
+              }}
+            >
+              <div
+                style={{
+                  color: "#6B7280",
+                  fontSize: "14px",
+                  marginBottom: "6px",
+                }}
+              >
+                Status
+              </div>
+
+              <StatusBadge
+                value={transaction.related_alert.status}
+              />
+            </div>
+          </>
+        ) : (
+          <p>No related alert found.</p>
+        )}
+      </div>
+
+      {explanation &&
+        explanation.top_factors &&
+        explanation.top_factors.length > 0 && (
+          <ExplanationCard
+            factors={explanation.top_factors}
+          />
+      )}
       </div>
     </Layout>
   );

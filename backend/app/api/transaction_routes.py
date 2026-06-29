@@ -176,6 +176,9 @@ def search_transactions(
 # ==========================================
 # GET ONE TRANSACTION
 # ==========================================
+# ==========================================
+# GET ONE TRANSACTION
+# ==========================================
 @router.get("/{transaction_id}")
 def get_transaction(
     transaction_id: str,
@@ -194,6 +197,30 @@ def get_transaction(
             "message": "Transaction not found"
         }
 
+    risk_score = (
+        db.query(RiskScore)
+        .filter(
+            RiskScore.transaction_id == transaction_id
+        )
+        .first()
+    )
+
+    case = (
+        db.query(Case)
+        .filter(
+            Case.transaction_id == transaction_id
+        )
+        .first()
+    )
+
+    alert = (
+        db.query(Alert)
+        .filter(
+            Alert.transaction_id == transaction_id
+        )
+        .first()
+    )
+
     return {
         "transaction_id": transaction.transaction_id,
         "customer_id": transaction.customer_id,
@@ -201,6 +228,32 @@ def get_transaction(
         "amount": transaction.amount,
         "transaction_type": transaction.transaction_type,
         "status": transaction.status,
+
+        "risk_score": {
+            "rule_score": risk_score.rule_score,
+            "ml_score": risk_score.ml_score,
+            "unified_risk_score": risk_score.unified_risk_score,
+            "risk_level": risk_score.risk_level,
+            "is_flagged": risk_score.is_flagged,
+        }
+        if risk_score
+        else None,
+
+        "related_case": {
+            "case_id": case.case_id,
+            "status": case.status,
+            "priority": case.priority,
+        }
+        if case
+        else None,
+
+        "related_alert": {
+            "alert_id": alert.alert_id,
+            "risk_level": alert.risk_level,
+            "status": alert.status,
+        }
+        if alert
+        else None,
     }
 
 
