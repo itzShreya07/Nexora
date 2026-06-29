@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
+from sqlalchemy import func
 
 from app.core.database import get_db
 
@@ -281,4 +282,93 @@ def auto_escalate_cases(
     return {
         "escalated_cases": escalated_cases,
         "count": len(escalated_cases),
+    }
+
+
+
+@router.get("/chart-data")
+def chart_data(
+    db: Session = Depends(get_db),
+):
+    # Status Distribution
+    status_distribution = (
+        db.query(
+            Case.status,
+            func.count(Case.case_id)
+        )
+        .group_by(Case.status)
+        .all()
+    )
+
+    # Priority Distribution
+    priority_distribution = (
+        db.query(
+            Case.priority,
+            func.count(Case.case_id)
+        )
+        .group_by(Case.priority)
+        .all()
+    )
+
+    # Investigator Workload
+    investigator_workload = (
+        db.query(
+            Case.assigned_to,
+            func.count(Case.case_id)
+        )
+        .group_by(Case.assigned_to)
+        .all()
+    )
+
+    # Resolution Distribution
+    resolution_distribution = (
+        db.query(
+            Case.status,
+            func.count(Case.case_id)
+        )
+        .filter(
+            Case.status.in_(
+                [
+                    "RESOLVED",
+                    "FALSE_POSITIVE",
+                    "ESCALATED",
+                ]
+            )
+        )
+        .group_by(Case.status)
+        .all()
+    )
+
+    return {
+        "status_distribution": [
+            {
+                "status": status,
+                "count": count,
+            }
+            for status, count in status_distribution
+        ],
+
+        "priority_distribution": [
+            {
+                "priority": priority,
+                "count": count,
+            }
+            for priority, count in priority_distribution
+        ],
+
+        "investigator_workload": [
+            {
+                "investigator": investigator or "UNASSIGNED",
+                "count": count,
+            }
+            for investigator, count in investigator_workload
+        ],
+
+        "resolution_distribution": [
+            {
+                "status": status,
+                "count": count,
+            }
+            for status, count in resolution_distribution
+        ],
     }

@@ -42,3 +42,10 @@ export async function autoEscalateCases() {
 
   return response.data;
 }
+export async function getChartData() {
+  const response = await api.get(
+    "/dashboard/chart-data"
+  );
+
+  return response.data;
+}
