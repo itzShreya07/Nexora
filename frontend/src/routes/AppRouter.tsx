@@ -18,6 +18,7 @@ import Analytics from "../pages/Analytics";
 import Notifications from "../pages/Notifications";
 
 import Reports from "../pages/Reports";
+import FraudNetwork from "../pages/FraudNetwork";
 
 export default function AppRouter() {
   return (
@@ -66,6 +67,11 @@ export default function AppRouter() {
         <Route
           path="/analytics"
           element={<Analytics />}
+        />
+
+        <Route
+          path="/fraud-network"
+          element={<FraudNetwork />}
         />
 
         <Route

@@ -49,6 +49,11 @@ from app.api.notification_routes import (
 from app.api.reports_routes import (
     router as reports_router,
 )
+from app.api.graph_routes import (
+    router as graph_router,
+)
+
+from app.graph.neo4j_client import neo4j_client
 
 app = FastAPI(
     title="Nexora Fraud Detection Platform",
@@ -70,6 +75,14 @@ def startup():
 
     # Create database tables
     Base.metadata.create_all(bind=engine)
+
+    # Lightweight Neo4j connectivity check (logs status without blocking startup)
+    neo4j_client.verify_connectivity()
+
+
+@app.on_event("shutdown")
+def shutdown():
+    neo4j_client.close()
 
 
 # Register Routes
@@ -102,6 +115,9 @@ app.include_router(
 )
 app.include_router(
     reports_router
+)
+app.include_router(
+    graph_router
 )
 
 

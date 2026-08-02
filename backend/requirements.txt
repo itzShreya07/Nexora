@@ -17,6 +17,7 @@ kiwisolver==1.5.0
 llvmlite==0.47.0
 matplotlib==3.10.9
 narwhals==2.22.1
+neo4j==5.28.1
 numba==0.65.1
 numpy==2.4.6
 packaging==26.2

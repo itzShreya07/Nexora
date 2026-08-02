@@ -2,7 +2,7 @@
 
 import uuid
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, BackgroundTasks, Depends
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -25,6 +25,10 @@ from app.ml.explainability.shap_explainer import (
     explain_features,
 )
 
+from app.graph.graph_builder import (
+    sync_transaction_to_graph,
+)
+
 router = APIRouter(
     prefix="/transactions",
     tags=["Transactions"],
@@ -38,6 +42,7 @@ router = APIRouter(
 def create_transaction(
     payload: TransactionCreate,
     db: Session = Depends(get_db),
+    background_tasks: BackgroundTasks = BackgroundTasks(),
 ):
     transaction = Transaction(
         transaction_id=payload.transaction_id,
@@ -69,6 +74,7 @@ def create_transaction(
         transaction_id=transaction.transaction_id,
         rule_score=hybrid_result["rule_score"],
         ml_score=hybrid_result["ml_score"],
+        graph_score=hybrid_result.get("graph_score", 0.0),
         unified_risk_score=hybrid_result["unified_risk_score"],
         risk_level=hybrid_result["risk_level"],
         is_flagged=hybrid_result["risk_level"]
@@ -109,6 +115,32 @@ def create_transaction(
 
         db.add(alert)
         db.commit()
+
+    # Enqueue Neo4j Graph Synchronization as a non-blocking background task
+    background_tasks.add_task(
+        sync_transaction_to_graph,
+        {
+            "transaction_id": transaction.transaction_id,
+            "customer_id": transaction.customer_id,
+            "account_id": transaction.account_id,
+            "amount": float(transaction.amount),
+            "transaction_type": transaction.transaction_type,
+            "beneficiary_account": transaction.beneficiary_account,
+            "merchant_id": transaction.merchant_id,
+            "city": transaction.city,
+            "state": transaction.state,
+            "device_id": transaction.device_id,
+            "ip_address": transaction.ip_address,
+            "channel": transaction.channel,
+            "status": transaction.status,
+            "is_international": transaction.is_international,
+            "created_at": (
+                transaction.created_at.isoformat()
+                if transaction.created_at
+                else None
+            ),
+        },
+    )
 
     return {
         "transaction_id": transaction.transaction_id,

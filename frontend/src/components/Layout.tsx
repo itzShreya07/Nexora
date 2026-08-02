@@ -172,6 +172,21 @@ export default function Layout({
           </Link>
 
           <Link
+            to="/fraud-network"
+            style={{
+              ...linkStyle,
+              background:
+                location.pathname.startsWith(
+                  "/fraud-network"
+                )
+                  ? "#2563EB"
+                  : "transparent",
+            }}
+          >
+            Fraud Network
+          </Link>
+
+          <Link
             to="/notifications"
             style={{
               ...linkStyle,
