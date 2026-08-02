@@ -1,16 +1,27 @@
 # backend/app/api/graph_routes.py
 
+import logging
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.graph.graph_builder import build_graph_from_database
 from app.services.graph_service import graph_service
+
+logger = logging.getLogger("app.api.graph_routes")
 
 router = APIRouter(
     prefix="/graph",
     tags=["Graph Intelligence"],
 )
+
+
+@router.post("/build")
+def build_graph():
+    logger.info("POST /graph/build endpoint reached")
+    result = build_graph_from_database()
+    return result
 
 
 @router.get("/health")

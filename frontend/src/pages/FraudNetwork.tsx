@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Layout from "../components/Layout";
 import StatusBadge from "../components/StatusBadge";
+import GraphCanvas from "../components/GraphCanvas";
 import {
   getGraphHealth,
   getMuleRings,
@@ -14,6 +15,7 @@ import type {
   CycleItem,
   SubnetworkResponse,
   CommunityResponse,
+  GraphNode,
 } from "../types/graph";
 
 export default function FraudNetwork() {
@@ -25,6 +27,7 @@ export default function FraudNetwork() {
   const [selectedDepth, setSelectedDepth] = useState<number>(2);
   const [subnetwork, setSubnetwork] = useState<SubnetworkResponse | null>(null);
   const [community, setCommunity] = useState<CommunityResponse | null>(null);
+  const [selectedNode, setSelectedNode] = useState<GraphNode | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [searching, setSearching] = useState(false);
@@ -61,6 +64,10 @@ export default function FraudNetwork() {
     setSearching(true);
     try {
       const subData = await getSubnetwork(searchAccountId.trim(), selectedDepth);
+      
+      // Console log added for debugging backend node/edge response
+      console.log("SUBNETWORK RESPONSE:", subData);
+
       setSubnetwork(subData);
 
       // Attempt to load community if customer ID format
@@ -276,67 +283,72 @@ export default function FraudNetwork() {
           </div>
         </div>
 
-        {/* Graph Placeholder Canvas Area */}
+        {/* Interactive Graph Canvas Section */}
         <div
           style={{
             background: "#FFFFFF",
             borderRadius: "20px",
-            padding: "48px 24px",
+            padding: "24px",
             boxShadow: "0px 6px 18px rgba(0,0,0,0.06)",
-            border: "2px dashed #CBD5E1",
-            textAlign: "center",
+            border: "1px solid #E5E7EB",
             marginBottom: "32px",
           }}
         >
-          <div
+          <h2
             style={{
-              width: "64px",
-              height: "64px",
-              borderRadius: "16px",
-              background: "#EEF2FF",
-              color: "#4F46E5",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              margin: "0 auto 16px",
-              fontSize: "28px",
+              marginTop: 0,
+              marginBottom: "20px",
+              color: "#111827",
+              fontSize: "22px",
+              fontWeight: "700",
             }}
           >
-            🕸️
-          </div>
-
-          <h2 style={{ margin: 0, marginBottom: "8px", color: "#111827", fontSize: "22px", fontWeight: "700" }}>
-            Network Visual Graph Area
+            Fraud Network Graph
           </h2>
 
-          <p style={{ margin: 0, color: "#6B7280", fontSize: "16px", fontWeight: "600", marginBottom: "16px" }}>
-            Interactive Graph Visualization will be added in Module 7.
-          </p>
+          <div style={{ width: "100%", overflowX: "hidden" }}>
+            <GraphCanvas
+              nodes={subnetwork?.nodes ?? []}
+              edges={subnetwork?.edges ?? []}
+              loading={searching}
+              onNodeSelect={setSelectedNode}
+            />
+          </div>
 
-          {subnetwork && (
+          {selectedNode && (
             <div
               style={{
-                display: "inline-flex",
-                gap: "24px",
+                marginTop: "20px",
+                padding: "20px",
                 background: "#F8FAFC",
-                border: "1px solid #E2E8F0",
                 borderRadius: "12px",
-                padding: "12px 24px",
-                marginTop: "12px",
+                border: "1px solid #E5E7EB",
               }}
             >
-              <div>
-                <span style={{ color: "#64748B", fontSize: "13px", display: "block" }}>Account Queried</span>
-                <strong style={{ color: "#0F172A", fontSize: "16px" }}>{subnetwork.account_id}</strong>
-              </div>
-              <div>
-                <span style={{ color: "#64748B", fontSize: "13px", display: "block" }}>Graph Nodes</span>
-                <strong style={{ color: "#2563EB", fontSize: "16px" }}>{subnetwork.nodes.length}</strong>
-              </div>
-              <div>
-                <span style={{ color: "#64748B", fontSize: "13px", display: "block" }}>Graph Edges</span>
-                <strong style={{ color: "#7C3AED", fontSize: "16px" }}>{subnetwork.edges.length}</strong>
-              </div>
+              <h3 style={{ margin: 0, marginBottom: "8px", color: "#0F172A", fontSize: "16px" }}>Selected Node</h3>
+
+              <p style={{ margin: "4px 0", fontSize: "14px", color: "#334155" }}>
+                <strong>ID:</strong> {selectedNode.id}
+              </p>
+
+              <p style={{ margin: "4px 0 12px 0", fontSize: "14px", color: "#334155" }}>
+                <strong>Label:</strong> {selectedNode.label}
+              </p>
+
+              <pre
+                style={{
+                  margin: 0,
+                  background: "#fff",
+                  padding: "12px",
+                  borderRadius: "8px",
+                  border: "1px solid #E2E8F0",
+                  overflowX: "auto",
+                  fontSize: "12px",
+                  color: "#0F172A",
+                }}
+              >
+                {JSON.stringify(selectedNode.properties, null, 2)}
+              </pre>
             </div>
           )}
         </div>

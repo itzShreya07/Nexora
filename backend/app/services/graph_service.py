@@ -88,7 +88,7 @@ class GraphService:
             }
 
         nodes_dict = {}
-        edges_list = []
+        edges_dict = {}
 
         try:
             session = neo4j_client.get_session()
@@ -110,6 +110,10 @@ class GraphService:
 
                             # Determine primary identifier based on label
                             props = dict(node.items())
+                            for k, v in props.items():
+                                if hasattr(v, "isoformat"):
+                                    props[k] = v.isoformat()
+                            
                             if "account_id" in props:
                                 n_id = props["account_id"]
                             elif "customer_id" in props:
@@ -140,15 +144,20 @@ class GraphService:
                             s_id = start_node.get("account_id") or start_node.get("customer_id") or start_node.get("device_id") or start_node.get("merchant_id") or start_node.get("ip_address") or start_node.get("transaction_id") or str(start_node.id)
                             t_id = end_node.get("account_id") or end_node.get("customer_id") or end_node.get("device_id") or end_node.get("merchant_id") or end_node.get("ip_address") or end_node.get("transaction_id") or str(end_node.id)
 
-                            edge_obj = {
-                                "id": f"rel_{rel.id}",
-                                "source": s_id,
-                                "target": t_id,
-                                "type": rel.type,
-                                "properties": dict(rel.items()),
-                            }
-                            if edge_obj not in edges_list:
-                                edges_list.append(edge_obj)
+                            edge_id = f"rel_{rel.id}"
+                            edge_props = dict(rel.items())
+                            for k, v in edge_props.items():
+                                if hasattr(v, "isoformat"):
+                                    edge_props[k] = v.isoformat()
+                                    
+                            if edge_id not in edges_dict:
+                                edges_dict[edge_id] = {
+                                    "id": edge_id,
+                                    "source": s_id,
+                                    "target": t_id,
+                                    "type": rel.type,
+                                    "properties": edge_props,
+                                }
 
             # Ensure focal account node is included even if isolated
             if account_id not in nodes_dict:
@@ -162,9 +171,9 @@ class GraphService:
                 "account_id": account_id,
                 "depth": clamped_depth,
                 "nodes": list(nodes_dict.values()),
-                "edges": edges_list,
+                "edges": list(edges_dict.values()),
                 "connected": True,
-                "message": f"Successfully retrieved subnetwork with {len(nodes_dict)} nodes and {len(edges_list)} edges.",
+                "message": f"Successfully retrieved subnetwork with {len(nodes_dict)} nodes and {len(edges_dict)} edges.",
             }
 
         except Exception as e:
