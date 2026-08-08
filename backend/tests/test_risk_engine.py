@@ -157,6 +157,7 @@ def test_unified_scoring_drives_case_alert():
     }
 
     db = MagicMock(spec=Session)
+    db.query.return_value.filter.return_value.first.return_value = None
     added_objects = []
     db.add.side_effect = added_objects.append
 
@@ -188,7 +189,7 @@ def test_unified_scoring_drives_case_alert():
         
         assert len(alerts_created) == 1
         assert alerts_created[0].risk_level == "HIGH"
-        assert alerts_created[0].message == "HIGH risk transaction detected (Hybrid-driven)"
+        assert alerts_created[0].message == "HIGH risk transaction detected (Hybrid fraud scoring)"
         
         assert res["case_created"] is True
 
@@ -214,6 +215,7 @@ def test_unified_scoring_does_not_create_case_for_medium():
     }
 
     db = MagicMock(spec=Session)
+    db.query.return_value.filter.return_value.first.return_value = None
     added_objects = []
     db.add.side_effect = added_objects.append
 

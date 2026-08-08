@@ -1,0 +1,82 @@
+# backend/app/core/constants.py
+
+# ─── Risk Level Constants ─────────────────────────────────────────────────────
+RISK_LEVEL_LOW = "LOW"
+RISK_LEVEL_MEDIUM = "MEDIUM"
+RISK_LEVEL_HIGH = "HIGH"
+RISK_LEVEL_CRITICAL = "CRITICAL"
+
+RISK_LEVELS = [RISK_LEVEL_LOW, RISK_LEVEL_MEDIUM, RISK_LEVEL_HIGH, RISK_LEVEL_CRITICAL]
+
+RISK_SCORE_THRESHOLDS = {
+    RISK_LEVEL_CRITICAL: 80.0,
+    RISK_LEVEL_HIGH: 60.0,
+    RISK_LEVEL_MEDIUM: 30.0,
+    RISK_LEVEL_LOW: 0.0,
+}
+
+# ─── Case Status Constants ────────────────────────────────────────────────────
+CASE_STATUS_OPEN = "OPEN"
+CASE_STATUS_ASSIGNED = "ASSIGNED"
+CASE_STATUS_UNDER_REVIEW = "UNDER_REVIEW"
+CASE_STATUS_ESCALATED = "ESCALATED"
+CASE_STATUS_RESOLVED = "RESOLVED"
+CASE_STATUS_FALSE_POSITIVE = "FALSE_POSITIVE"
+
+CASE_STATUSES = [
+    CASE_STATUS_OPEN,
+    CASE_STATUS_ASSIGNED,
+    CASE_STATUS_UNDER_REVIEW,
+    CASE_STATUS_ESCALATED,
+    CASE_STATUS_RESOLVED,
+    CASE_STATUS_FALSE_POSITIVE,
+]
+
+VALID_CASE_TRANSITIONS = {
+    CASE_STATUS_OPEN: [CASE_STATUS_ASSIGNED, CASE_STATUS_UNDER_REVIEW],
+    CASE_STATUS_ASSIGNED: [CASE_STATUS_UNDER_REVIEW],
+    CASE_STATUS_UNDER_REVIEW: [
+        CASE_STATUS_ESCALATED,
+        CASE_STATUS_RESOLVED,
+        CASE_STATUS_FALSE_POSITIVE,
+    ],
+    CASE_STATUS_ESCALATED: [CASE_STATUS_RESOLVED],
+}
+
+# ─── Alert Constants ──────────────────────────────────────────────────────────
+ALERT_STATUS_OPEN = "OPEN"
+ALERT_STATUS_ACKNOWLEDGED = "ACKNOWLEDGED"
+ALERT_STATUS_RESOLVED = "RESOLVED"
+
+ALERT_STATUSES = [ALERT_STATUS_OPEN, ALERT_STATUS_ACKNOWLEDGED, ALERT_STATUS_RESOLVED]
+
+# ─── Notification Constants ───────────────────────────────────────────────────
+NOTIFICATION_STATUS_PENDING = "PENDING"
+NOTIFICATION_STATUS_SENT = "SENT"
+NOTIFICATION_STATUS_FAILED = "FAILED"
+
+NOTIFICATION_TYPES = ["EMAIL", "SMS", "CASE", "SYSTEM"]
+
+# ─── Transaction Constants ────────────────────────────────────────────────────
+TRANSACTION_TYPES = ["UPI", "NEFT", "RTGS", "IMPS", "CARD", "WALLET", "CASH"]
+TRANSACTION_CHANNELS = ["MOBILE_APP", "WEB", "ATM", "BRANCH", "API"]
+TRANSACTION_STATUSES = ["SUCCESS", "FAILED", "PENDING", "REVERSED"]
+
+# ─── Action Constants ─────────────────────────────────────────────────────────
+ACTION_MONITOR = "MONITOR"
+ACTION_ALERT = "ALERT"
+ACTION_CREATE_CASE = "CREATE_CASE"
+ACTION_FREEZE = "FREEZE"
+
+# ─── Pagination Defaults ─────────────────────────────────────────────────────
+DEFAULT_PAGE_SIZE = 50
+MAX_PAGE_SIZE = 200
+
+# ─── SLA ─────────────────────────────────────────────────────────────────────
+SLA_HOURS = 24
+
+# ─── Graph Constants ──────────────────────────────────────────────────────────
+GRAPH_MAX_DEPTH = 3
+GRAPH_SUBNETWORK_LIMIT = 100
+GRAPH_MULE_SCORE_THRESHOLD = 30.0
+GRAPH_MULE_CANDIDATE_THRESHOLD = 50.0

@@ -5,14 +5,14 @@ import pandas as pd
 from joblib import load
 
 
-MODEL_PATH = Path(
-    "app/ml/model_registry/fraud_model_v2.joblib"
-)
+from app.ml.model_registry import model_registry
 
-
-model = load(MODEL_PATH)
-
-explainer = shap.TreeExplainer(model)
+def get_explainer_and_model():
+    model = model_registry.get_active_model()
+    if model is None:
+        return None, None
+    # Lazily construct/return TreeExplainer
+    return shap.TreeExplainer(model), model
 
 
 FEATURE_LABELS = {
@@ -33,6 +33,10 @@ def explain_features(
     features: dict,
     top_n: int = 5,
 ):
+
+    explainer, model = get_explainer_and_model()
+    if explainer is None or model is None:
+        return {"top_factors": []}
 
     features_df = pd.DataFrame([features])
 
