@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from "react";
-import Layout from "../components/Layout";
 import { api } from "../api/client";
 
 interface AuditLog {
@@ -98,7 +97,6 @@ export default function AuditPage() {
   };
 
   return (
-    <Layout>
       <div style={{ padding: "40px", display: "flex", flexDirection: "column", gap: "32px", maxWidth: "1400px" }}>
         
         {/* Header */}
@@ -420,7 +418,6 @@ export default function AuditPage() {
           </div>
         )}
       </div>
-    </Layout>
   );
 }
 

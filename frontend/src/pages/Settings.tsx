@@ -1,5 +1,4 @@
 import { useState } from "react";
-import Layout from "../components/Layout";
 
 interface SettingSection {
   id: string;
@@ -163,7 +162,6 @@ export default function Settings() {
   }
 
   return (
-    <Layout>
       <div style={{ padding: "40px", maxWidth: "900px" }}>
         {/* Header */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "32px" }}>
@@ -324,6 +322,5 @@ export default function Settings() {
           Nexora Fraud Intelligence Platform v1.0.0 • Backend: FastAPI • Graph: Neo4j • ML: CatBoost
         </div>
       </div>
-    </Layout>
   );
 }

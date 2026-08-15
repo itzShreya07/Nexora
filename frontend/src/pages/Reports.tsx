@@ -1,5 +1,3 @@
-import Layout from "../components/Layout";
-
 const reports = [
   {
     title: "Transactions Report",
@@ -37,12 +35,11 @@ const reports = [
 
 export default function Reports() {
   return (
-    <Layout>
-      <div
-        style={{
-          padding: "40px",
-        }}
-      >
+    <div
+      style={{
+        padding: "40px",
+      }}
+    >
         <h1
           style={{
             color: "#111827",
@@ -129,6 +126,5 @@ export default function Reports() {
           ))}
         </div>
       </div>
-    </Layout>
   );
 }

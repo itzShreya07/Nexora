@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import Layout from "../components/Layout";
 import StatusBadge from "../components/StatusBadge";
 
 import { getAlerts } from "../api/alertApi";
@@ -34,12 +33,11 @@ export default function Alerts() {
   }, []);
 
   return (
-    <Layout>
-      <div
-        style={{
-          padding: "40px",
-        }}
-      >
+    <div
+      style={{
+        padding: "40px",
+      }}
+    >
         <h1
           style={{
             color: "#111827",
@@ -165,7 +163,6 @@ export default function Alerts() {
           </div>
         )}
       </div>
-    </Layout>
   );
 }
 

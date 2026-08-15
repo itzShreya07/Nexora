@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
 
-import Layout from "../components/Layout";
-
 import {
   getSlaMetrics,
   getInvestigatorPerformance,
@@ -84,12 +82,11 @@ export default function Analytics() {
   ];
 
   return (
-    <Layout>
-      <div
-        style={{
-          padding: "40px",
-        }}
-      >
+    <div
+      style={{
+        padding: "40px",
+      }}
+    >
         <h1
           style={{
             color: "#111827",
@@ -599,7 +596,6 @@ export default function Analytics() {
           </>
         )}
       </div>
-    </Layout>
   );
 }
 

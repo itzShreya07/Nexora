@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 
 import StatCard from "../components/StatCard";
 import SearchBar from "../components/SearchBar";
-import Layout from "../components/Layout";
 
 import {
   getDashboardSummary,
@@ -88,52 +87,47 @@ export default function Dashboard() {
 
   if (loading) {
     return (
-      <Layout>
-        <div
-          style={{
-            padding: "40px",
-          }}
-        >
-          <h2>Loading Dashboard...</h2>
-        </div>
-      </Layout>
-    );
-  }
-
-  if (!data) {
-    return (
-      <Layout>
-        <div
-          style={{
-            padding: "40px",
-          }}
-        >
-          <h2>
-            No dashboard data found.
-          </h2>
-        </div>
-      </Layout>
-    );
-  }
-
-  return (
-    <Layout>
       <div
         style={{
           padding: "40px",
         }}
       >
-        <h1
-          style={{
-            marginBottom: "8px",
-            color: "#111827",
-            fontSize: "36px",
-            fontWeight: "700",
-          }}
-        >
-          Nexora Fraud Intelligence
-          Platform
-        </h1>
+        <h2>Loading Dashboard...</h2>
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div
+        style={{
+          padding: "40px",
+        }}
+      >
+        <h2>
+          No dashboard data found.
+        </h2>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      style={{
+        padding: "40px",
+      }}
+    >
+      <h1
+        style={{
+          marginBottom: "8px",
+          color: "#111827",
+          fontSize: "36px",
+          fontWeight: "700",
+        }}
+      >
+        Nexora Fraud Intelligence
+        Platform
+      </h1>
 
         <p
           style={{
@@ -373,7 +367,6 @@ export default function Dashboard() {
           </button>
         </div>
       </div>
-    </Layout>
   );
 }
 

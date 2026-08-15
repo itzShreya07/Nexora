@@ -36,6 +36,7 @@ export async function updateCase(
     status: string;
     assigned_to?: string;
     comments?: string;
+    notes?: string;
   }
 ): Promise<Case> {
   const response = await api.patch<Case>(

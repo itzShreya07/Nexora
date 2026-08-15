@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import Layout from "../components/Layout";
 import StatusBadge from "../components/StatusBadge";
 import GraphCanvas from "../components/GraphCanvas";
 import {
@@ -89,8 +88,7 @@ export default function FraudNetwork() {
     : 0;
 
   return (
-    <Layout>
-      <div style={{ padding: "40px" }}>
+    <div style={{ padding: "40px" }}>
         {/* Header Title */}
         <div
           style={{
@@ -481,7 +479,6 @@ export default function FraudNetwork() {
           </div>
         </div>
       </div>
-    </Layout>
   );
 }
 

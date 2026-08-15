@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import Layout from "../components/Layout";
 import { api } from "../api/client";
 
 interface ModelVersion {
@@ -119,7 +118,6 @@ export default function ModelManagement() {
   const activeModel = models.find((m) => m.is_active);
 
   return (
-    <Layout>
       <div style={{ padding: "40px", display: "flex", flexDirection: "column", gap: "32px", maxWidth: "1200px" }}>
         
         {/* Header */}
@@ -328,7 +326,6 @@ export default function ModelManagement() {
           )}
         </div>
       </div>
-    </Layout>
   );
 }
 

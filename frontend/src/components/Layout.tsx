@@ -1,15 +1,11 @@
-import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import {
   Link,
+  Outlet,
   useLocation,
 } from "react-router-dom";
 
 import { getNotifications } from "../api/notificationApi";
-
-interface LayoutProps {
-  children: ReactNode;
-}
 
 const linkStyle = {
   color: "#E5E7EB",
@@ -21,9 +17,7 @@ const linkStyle = {
   transition: "0.2s ease",
 };
 
-export default function Layout({
-  children,
-}: LayoutProps) {
+export default function Layout() {
   const location = useLocation();
 
   const [
@@ -101,9 +95,9 @@ export default function Layout({
               ...linkStyle,
               background:
                 location.pathname === "/" ||
-                location.pathname.startsWith(
-                  "/dashboard"
-                )
+                  location.pathname.startsWith(
+                    "/dashboard"
+                  )
                   ? "#2563EB"
                   : "transparent",
             }}
@@ -246,7 +240,7 @@ export default function Layout({
           background: "#F3F4F6",
         }}
       >
-        {children}
+        <Outlet />
       </main>
     </div>
   );

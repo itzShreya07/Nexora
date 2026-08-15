@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import Layout from "../components/Layout";
 import { getNotifications } from "../api/notificationApi";
 import type { Notification } from "../types/notification";
 
@@ -92,7 +91,6 @@ export default function Notifications() {
   ).length;
 
   return (
-    <Layout>
       <div style={{ padding: "40px" }}>
         <div
           style={{
@@ -466,7 +464,6 @@ export default function Notifications() {
           </div>
         )}
       </div>
-    </Layout>
   );
 }
 

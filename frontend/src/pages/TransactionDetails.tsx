@@ -4,7 +4,6 @@ import {
   useNavigate,
 } from "react-router-dom";
 
-import Layout from "../components/Layout";
 import StatusBadge from "../components/StatusBadge";
 import ExplanationCard from "../components/ExplanationCard";
 
@@ -79,35 +78,30 @@ export default function TransactionDetails() {
 
   if (loading) {
     return (
-      <Layout>
-        <div style={{ padding: "40px" }}>
-          <h2>
-            Loading Transaction...
-          </h2>
-        </div>
-      </Layout>
+      <div style={{ padding: "40px" }}>
+        <h2>
+          Loading Transaction...
+        </h2>
+      </div>
     );
   }
 
   if (!transaction) {
     return (
-      <Layout>
-        <div style={{ padding: "40px" }}>
-          <h2>
-            Transaction Not Found
-          </h2>
-        </div>
-      </Layout>
+      <div style={{ padding: "40px" }}>
+        <h2>
+          Transaction Not Found
+        </h2>
+      </div>
     );
   }
 
   return (
-    <Layout>
-      <div
-        style={{
-          padding: "40px",
-        }}
-      >
+    <div
+      style={{
+        padding: "40px",
+      }}
+    >
         <button
           onClick={() => navigate(-1)}
           style={{
@@ -391,7 +385,6 @@ export default function TransactionDetails() {
           />
       )}
       </div>
-    </Layout>
   );
 }
 

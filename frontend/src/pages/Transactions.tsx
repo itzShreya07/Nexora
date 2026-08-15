@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import Layout from "../components/Layout";
-
 import { getTransactions } from "../api/transactionApi";
 
 import type { Transaction } from "../types/transaction";
@@ -34,12 +32,11 @@ export default function Transactions() {
   }, []);
 
   return (
-    <Layout>
-      <div
-        style={{
-          padding: "40px",
-        }}
-      >
+    <div
+      style={{
+        padding: "40px",
+      }}
+    >
         <h1
           style={{
             color: "#111827",
@@ -168,7 +165,6 @@ export default function Transactions() {
           </div>
         )}
       </div>
-    </Layout>
   );
 }
 

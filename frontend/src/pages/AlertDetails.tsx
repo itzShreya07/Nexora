@@ -5,7 +5,6 @@ import {
   useNavigate,
 } from "react-router-dom";
 
-import Layout from "../components/Layout";
 import StatusBadge from "../components/StatusBadge";
 
 import { getAlertById } from "../api/alertApi";
@@ -44,27 +43,22 @@ export default function AlertDetails() {
 
   if (loading) {
     return (
-      <Layout>
-        <div style={{ padding: "40px" }}>
-          <h2>Loading Alert...</h2>
-        </div>
-      </Layout>
+      <div style={{ padding: "40px" }}>
+        <h2>Loading Alert...</h2>
+      </div>
     );
   }
 
   if (!alertData) {
     return (
-      <Layout>
-        <div style={{ padding: "40px" }}>
-          <h2>Alert Not Found</h2>
-        </div>
-      </Layout>
+      <div style={{ padding: "40px" }}>
+        <h2>Alert Not Found</h2>
+      </div>
     );
   }
 
   return (
-    <Layout>
-      <div style={{ padding: "40px" }}>
+    <div style={{ padding: "40px" }}>
         <button
           onClick={() => navigate(-1)}
           style={{
@@ -190,7 +184,6 @@ export default function AlertDetails() {
           />
         </div>
       </div>
-    </Layout>
   );
 }
 

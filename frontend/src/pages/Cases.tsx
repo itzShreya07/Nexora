@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import Layout from "../components/Layout";
 import StatusBadge from "../components/StatusBadge";
 
 import { getCases } from "../api/caseApi";
@@ -34,12 +33,11 @@ export default function Cases() {
   }, []);
 
   return (
-    <Layout>
-      <div
-        style={{
-          padding: "40px",
-        }}
-      >
+    <div
+      style={{
+        padding: "40px",
+      }}
+    >
         <h1
           style={{
             color: "#111827",
@@ -164,7 +162,6 @@ export default function Cases() {
           </div>
         )}
       </div>
-    </Layout>
   );
 }
 

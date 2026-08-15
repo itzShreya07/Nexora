@@ -4,7 +4,6 @@ import {
   Link,
   useNavigate,
 } from "react-router-dom";
-import Layout from "../components/Layout";
 import StatusBadge from "../components/StatusBadge";
 import InvestigationLogCard from "../components/InvestigationLogCard";
 import {
@@ -60,30 +59,22 @@ export default function CaseDetails() {
       "RESOLVED",
       "FALSE_POSITIVE",
     ],
-    ESCALATED: [
-      "ASSIGNED",
-      "RESOLVED",
-    ],
-    RESOLVED: [
-      "ASSIGNED",
-    ],
-    FALSE_POSITIVE: [
-      "ASSIGNED",
-    ],
+    ESCALATED: ["RESOLVED"],
+    RESOLVED: [],
+    FALSE_POSITIVE: [],
   };
 
   useEffect(() => {
-    async function fetchData() {
+    async function fetchCaseDetails() {
       if (!id) return;
 
       try {
-        const caseResult =
-          await getCaseById(id);
-        setCaseData(caseResult);
+        const data = await getCaseById(id);
+        setCaseData(data);
 
-        const logResult =
+        const logsData =
           await getInvestigationLogs(id);
-        setLogs(logResult);
+        setLogs(logsData);
       } catch (error) {
         console.error(error);
       } finally {
@@ -91,27 +82,21 @@ export default function CaseDetails() {
       }
     }
 
-    fetchData();
+    fetchCaseDetails();
   }, [id]);
 
-  function openActionModal(
-    action: string
-  ) {
+  function openActionModal(action: string) {
     setSelectedAction(action);
-
     setFormData({
       assigned_to:
-        caseData?.assigned_to ?? "",
+        caseData?.assigned_to || "",
       comments: "",
       notes: "",
     });
-
     setIsModalOpen(true);
   }
 
   function closeModal() {
-    if (isSubmitting) return;
-
     setIsModalOpen(false);
     setSelectedAction("");
     setFormData({
@@ -121,7 +106,7 @@ export default function CaseDetails() {
     });
   }
 
-  const requiresInvestigator =
+  const requiresAssignee =
     selectedAction === "ASSIGNED";
 
   const requiresComments =
@@ -178,13 +163,13 @@ export default function CaseDetails() {
   }
 
   async function submitCaseAction() {
-    if (!caseData || !selectedAction) return;
+    if (!id || !caseData) return;
 
     if (
-      requiresInvestigator &&
+      requiresAssignee &&
       !formData.assigned_to.trim()
     ) {
-      alert("Investigator name is required");
+      alert("Please enter an investigator.");
       return;
     }
 
@@ -192,7 +177,7 @@ export default function CaseDetails() {
       requiresComments &&
       !formData.comments.trim()
     ) {
-      alert("Comments are required");
+      alert("Please add comments.");
       return;
     }
 
@@ -200,43 +185,35 @@ export default function CaseDetails() {
       requiresNotes &&
       !formData.notes.trim()
     ) {
-      alert("Notes are required");
+      alert("Please add notes.");
       return;
     }
 
+    setIsSubmitting(true);
+
     try {
-      setIsSubmitting(true);
+      const updated = await updateCase(
+        id,
+        {
+          status: selectedAction,
+          assigned_to:
+            formData.assigned_to.trim() ||
+            undefined,
+          comments:
+            formData.comments.trim(),
+          notes:
+            formData.notes.trim() ||
+            undefined,
+        }
+      );
 
-      await updateCase(caseData.case_id, {
-        status: selectedAction,
-        assigned_to:
-          requiresInvestigator
-            ? formData.assigned_to.trim()
-            : caseData.assigned_to ||
-              "INVESTIGATOR_1",
-        comments: requiresNotes
-          ? `${formData.comments.trim()} | ${formData.notes.trim()}`
-          : formData.comments.trim(),
-      });
-
-      const updatedCase =
-        await getCaseById(
-          caseData.case_id
-        );
+      setCaseData(updated);
 
       const updatedLogs =
-        await getInvestigationLogs(
-          caseData.case_id
-        );
-
-      setCaseData(updatedCase);
+        await getInvestigationLogs(id);
       setLogs(updatedLogs);
 
       closeModal();
-
-      alert(
-        `Case updated to ${formattedActionTitle}`
-      );
     } catch (error: any) {
       console.error(error);
 
@@ -251,27 +228,22 @@ export default function CaseDetails() {
 
   if (loading) {
     return (
-      <Layout>
-        <div style={{ padding: "40px" }}>
-          <h2>Loading Case...</h2>
-        </div>
-      </Layout>
+      <div style={{ padding: "40px" }}>
+        <h2>Loading Case...</h2>
+      </div>
     );
   }
 
   if (!caseData) {
     return (
-      <Layout>
-        <div style={{ padding: "40px" }}>
-          <h2>Case Not Found</h2>
-        </div>
-      </Layout>
+      <div style={{ padding: "40px" }}>
+        <h2>Case Not Found</h2>
+      </div>
     );
   }
 
   return (
-    <Layout>
-      <div style={{ padding: "40px" }}>
+    <div style={{ padding: "40px" }}>
         <button
           onClick={() => navigate(-1)}
           style={backButtonStyle}
@@ -404,7 +376,6 @@ export default function CaseDetails() {
             ))
           )}
         </div>
-      </div>
 
       {isModalOpen && (
         <div style={overlayStyle}>
@@ -463,7 +434,7 @@ export default function CaseDetails() {
               </p>
             </div>
 
-            {requiresInvestigator && (
+            {requiresAssignee && (
               <div style={fieldWrapperStyle}>
                 <label style={labelStyle}>
                   Investigator Name *
@@ -584,7 +555,7 @@ export default function CaseDetails() {
           </div>
         </div>
       )}
-    </Layout>
+    </div>
   );
 }
 

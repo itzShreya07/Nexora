@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import Layout from "../components/Layout";
 import { submitFeedback, getFeedbackList, getFeedbackStats } from "../api/feedbackApi";
 import type { FeedbackResponse } from "../api/feedbackApi";
 
@@ -71,7 +70,6 @@ export default function FeedbackPage() {
   };
 
   return (
-    <Layout>
       <div style={{ padding: "40px", display: "flex", flexDirection: "column", gap: "32px", maxWidth: "1200px" }}>
         
         {/* Header */}
@@ -250,7 +248,6 @@ export default function FeedbackPage() {
           </div>
         </div>
       </div>
-    </Layout>
   );
 }
 
