@@ -1,17 +1,25 @@
 import { api } from "./client";
-
 import type { Alert } from "../types/alert";
 
-export async function getAlerts(): Promise<Alert[]> {
-  const response = await api.get("/alerts/");
+interface AlertsResponse {
+  total: number;
+  skip: number;
+  limit: number;
+  alerts: Alert[];
+}
 
-  return response.data;
+export async function getAlerts(): Promise<Alert[]> {
+  const response = await api.get<AlertsResponse>("/alerts/");
+
+  return Array.isArray(response.data.alerts)
+    ? response.data.alerts
+    : [];
 }
 
 export async function getAlertById(
   alertId: string
 ): Promise<Alert> {
-  const response = await api.get(
+  const response = await api.get<Alert>(
     `/alerts/${alertId}`
   );
 
